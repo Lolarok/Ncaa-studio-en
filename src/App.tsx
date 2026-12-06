@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import {
   collection,
@@ -1101,6 +1102,7 @@ export default function App() {
           {toast}
         </div>
       )}
+      <Analytics />
     </div>
   );
 }
