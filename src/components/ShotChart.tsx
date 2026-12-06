@@ -15,6 +15,7 @@ import {
   formatSigned,
   summarizeShotZones,
 } from '../utils/analytics';
+import { fetchEspnPlayerLiveShots } from '../utils/espnClient';
 import { RefreshCw } from 'lucide-react';
 
 interface ShotChartProps {
@@ -90,9 +91,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
     async function autoLoad() {
       setLoadingLive(true);
       try {
-        const res = await fetch(`/api/espn/player/${encodeURIComponent(player.espnId!)}/shots`);
-        if (!res.ok || cancelled) return;
-        const data = (await res.json()) as {
+        type ShotsPayload = {
           shots: Array<{
             x: number;
             y: number;
@@ -108,7 +107,22 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
           games?: ShotGameSummary[];
           gamesScanned: number;
         };
+
+        let data: ShotsPayload | null = null;
+        try {
+          const res = await fetch(`/api/espn/player/${encodeURIComponent(player.espnId!)}/shots`);
+          if (res.ok) {
+            data = (await res.json()) as ShotsPayload;
+          }
+        } catch {
+          // Fallback to direct CORS-enabled ESPN API
+        }
+
         if (cancelled) return;
+        if (!data) {
+          data = await fetchEspnPlayerLiveShots(player.espnId!, false);
+        }
+        if (cancelled || !data) return;
 
         if (data.shots && data.shots.length > 0) {
           const mapped: ShotEvent[] = data.shots.map((s, idx) => ({
@@ -156,9 +170,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
     setLoadingLive(true);
     setLiveStatus(null);
     try {
-      const res = await fetch(`/api/espn/player/${encodeURIComponent(player.espnId)}/shots?refresh=1`);
-      if (!res.ok) throw new Error('ESPN response error');
-      const data = (await res.json()) as {
+      type ShotsPayload = {
         shots: Array<{
           x: number;
           y: number;
@@ -174,6 +186,20 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
         games?: ShotGameSummary[];
         gamesScanned: number;
       };
+
+      let data: ShotsPayload | null = null;
+      try {
+        const res = await fetch(`/api/espn/player/${encodeURIComponent(player.espnId)}/shots?refresh=1`);
+        if (res.ok) {
+          data = (await res.json()) as ShotsPayload;
+        }
+      } catch {
+        // Fallback to direct CORS-enabled ESPN API
+      }
+
+      if (!data) {
+        data = await fetchEspnPlayerLiveShots(player.espnId, true);
+      }
       if (data.shots && data.shots.length > 0) {
         const mapped: ShotEvent[] = data.shots.map((s, idx) => ({
           id: `${player.id}-espn-${idx}`,

@@ -3,6 +3,7 @@ import { User } from 'firebase/auth';
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { ApiSearchCandidate, PlayerGroup, PlayerProfile } from '../types/basketball';
+import { searchEspnNcaaPlayers } from '../utils/espnClient';
 import { LogIn, Plus, Search, Trash2, UserPlus } from 'lucide-react';
 
 interface ApiSearchViewProps {
@@ -57,13 +58,25 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
     setErrorMsg(null);
     setMetaInfo(null);
     try {
-      const res = await fetch(`/api/ncaa/search?q=${encodeURIComponent(q)}`);
-      if (!res.ok) throw new Error('NCAA API response error');
-      const data = (await res.json()) as {
+      type SearchPayload = {
         results: ApiSearchCandidate[];
         seasonYear?: number;
         indexedPlayers?: number;
       };
+      let data: SearchPayload | null = null;
+      try {
+        const res = await fetch(`/api/ncaa/search?q=${encodeURIComponent(q)}`);
+        if (res.ok) {
+          data = (await res.json()) as SearchPayload;
+        }
+      } catch {
+        // Fallback to direct CORS-enabled ESPN API search
+      }
+
+      if (!data) {
+        data = await searchEspnNcaaPlayers(q);
+      }
+
       setResults(data.results || []);
       setMetaInfo(
         `${data.results?.length || 0} results found (ESPN Public NCAA API ${data.seasonYear || 2027} · Division I Live)`

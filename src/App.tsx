@@ -23,6 +23,7 @@ import {
   ShotZoneSummary,
 } from './types/basketball';
 import { buildOnOffSplits, buildShotProfile, computePercentilesMap } from './utils/analytics';
+import { syncEspnPlayersStats } from './utils/espnClient';
 import {
   AppRoute,
   applyClientSeo,
@@ -352,21 +353,15 @@ export default function App() {
     setSyncingLive(true);
     if (!silent) setSyncSummary(null);
     try {
-      const res = await fetch('/api/stats/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          players: baseRoster.map((p) => ({
-            id: p.id,
-            espnId: p.espnId,
-            name: p.name,
-            team: p.team,
-            position: p.position,
-          })),
-        }),
-      });
-      if (!res.ok) throw new Error('API proxy error');
-      const data = (await res.json()) as {
+      const payloadPlayers = baseRoster.map((p) => ({
+        id: p.id,
+        espnId: p.espnId,
+        name: p.name,
+        team: p.team,
+        position: p.position,
+      }));
+
+      type SyncPayload = {
         syncedCount: number;
         totalIndexed: number;
         seasonYear: number;
@@ -404,6 +399,24 @@ export default function App() {
         >;
         message?: string;
       };
+
+      let data: SyncPayload | null = null;
+      try {
+        const res = await fetch('/api/stats/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ players: payloadPlayers }),
+        });
+        if (res.ok) {
+          data = (await res.json()) as SyncPayload;
+        }
+      } catch {
+        // Fallback to direct CORS-enabled ESPN client
+      }
+
+      if (!data) {
+        data = await syncEspnPlayersStats(payloadPlayers);
+      }
 
       if (data.syncedCount > 0 && data.matched) {
         setBaseRoster((prev) =>

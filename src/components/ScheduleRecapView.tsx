@@ -4,6 +4,7 @@ import {
   ScheduleGamesResponse,
 } from '../types/basketball';
 import { buildPlayerPath, isPlainLeftClick } from '../utils/seo';
+import { fetchEspnScheduleGames } from '../utils/espnClient';
 import { Calendar, Clock, RefreshCw, Star } from 'lucide-react';
 
 interface ScheduleRecapViewProps {
@@ -40,33 +41,49 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
     async (targetDay: DayKey, refresh = false) => {
       setLoading(true);
       setError(null);
+      const payloadPlayers = players.map((p) => ({
+        id: p.id,
+        espnId: p.espnId,
+        name: p.name,
+        team: p.team,
+        position: p.position,
+        isInternational: p.isInternational,
+        country: p.country,
+        draftRank: p.draftRank,
+      }));
+
       try {
-        const res = await fetch('/api/schedule/games', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        let json: ScheduleGamesResponse | null = null;
+        try {
+          const res = await fetch('/api/schedule/games', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              day: targetDay,
+              refresh,
+              players: payloadPlayers,
+            }),
+          });
+          if (res.ok) {
+            json = (await res.json()) as ScheduleGamesResponse;
+          }
+        } catch {
+          // Fall through to direct CORS-enabled ESPN API client
+        }
+
+        if (!json) {
+          json = await fetchEspnScheduleGames({
             day: targetDay,
             refresh,
-            players: players.map((p) => ({
-              id: p.id,
-              espnId: p.espnId,
-              name: p.name,
-              team: p.team,
-              position: p.position,
-              isInternational: p.isInternational,
-              country: p.country,
-              draftRank: p.draftRank,
-            })),
-          }),
-        });
-        if (!res.ok) throw new Error('ESPN schedule service is temporarily unavailable.');
-        const json = (await res.json()) as ScheduleGamesResponse;
+            players: payloadPlayers,
+          });
+        }
         setData(json);
       } catch (err) {
         setError(
           err instanceof Error
             ? err.message
-            : 'Unable to load the NCAA schedule right now.'
+            : 'ESPN schedule service is temporarily unavailable.'
         );
       } finally {
         setLoading(false);
