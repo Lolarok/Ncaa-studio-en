@@ -63,7 +63,7 @@ import {
 
 type ActiveRoute = AppRoute;
 
-const GUEST_SHORTLIST_KEY = 'hoopscope_guest_shortlist_v1';
+const GUEST_SHORTLIST_KEY = 'hoopscope_en_guest_shortlist_v1';
 
 function readGuestShortlist(): string[] {
   try {
@@ -198,9 +198,14 @@ export default function App() {
         const loaded: PlayerProfile[] = snap.docs.map((d) => {
           const data = d.data();
           const pos = (['G', 'F', 'C'].includes(data.position) ? data.position : 'G') as Position;
-          const grp = (['italian', 'draft2027', 'custom'].includes(data.group)
+          const grp = (['international', 'draft2027', 'custom'].includes(data.group)
             ? data.group
             : 'custom') as PlayerGroup;
+          const country =
+            typeof data.country === 'string' && data.country.trim().length > 0
+              ? data.country.trim()
+              : 'USA';
+          const isInternational = grp === 'international' || (country !== 'USA' && country !== 'United States');
           const ortg = Number(data.ortg || 110);
           const drtg = Number(data.drtg || 99);
           const obpm = Number(data.obpm || 1.2);
@@ -240,14 +245,15 @@ export default function App() {
           return {
             id: d.id,
             espnId: String(data.espnId || ''),
-            name: String(data.name || 'Giocatore NCAA'),
+            name: String(data.name || 'NCAA Player'),
             team: String(data.team || 'NCAA D1'),
             conference: String(data.conference || 'D1'),
             position: pos,
             roleLabel: pos === 'C' ? 'Center' : pos === 'F' ? 'Forward' : 'Guard',
             classYear: data.classYear || 'So',
             group: grp,
-            isItalian: grp === 'italian',
+            isInternational,
+            country,
             draftRank: grp === 'draft2027' ? 61 : undefined,
             height: String(data.height || '6-5'),
             weight: Number(data.weight || 205),
@@ -319,26 +325,26 @@ export default function App() {
     const q = globalQuery.trim().toLowerCase();
     if (q.length < 2) return [];
     return allPlayers
-      .filter((p) => `${p.name} ${p.team} ${p.conference}`.toLowerCase().includes(q))
+      .filter((p) => `${p.name} ${p.team} ${p.conference} ${p.country}`.toLowerCase().includes(q))
       .slice(0, 7);
   }, [allPlayers, globalQuery]);
 
   async function handleSignIn() {
     try {
       await signInWithPopup(auth, googleProvider);
-      showToast('Accesso Google completato: ora puoi aggiungere note, video e giocatori.');
+      showToast('Google sign-in complete: you can now add scouting notes, film clips, and players.');
     } catch (error) {
       console.error('Auth error:', error);
-      showToast('Accesso annullato o bloccato dal browser.');
+      showToast('Sign-in was canceled or blocked by the browser.');
     }
   }
 
   async function handleSignOut() {
     try {
       await signOut(auth);
-      showToast('Disconnesso dall’account Google.');
+      showToast('Signed out of your Google account.');
     } catch {
-      showToast('Errore durante la disconnessione.');
+      showToast('Error signing out.');
     }
   }
 
@@ -359,7 +365,7 @@ export default function App() {
           })),
         }),
       });
-      if (!res.ok) throw new Error('Errore proxy API');
+      if (!res.ok) throw new Error('API proxy error');
       const data = (await res.json()) as {
         syncedCount: number;
         totalIndexed: number;
@@ -463,18 +469,18 @@ export default function App() {
             };
           })
         );
-        const msg = `Aggiornati ${data.syncedCount} profili con statistiche live ESPN NCAA ${data.seasonYear}.`;
+        const msg = `Synced ${data.syncedCount} profiles with live ${data.seasonYear} ESPN NCAA stats.`;
         setSyncSummary(msg);
         if (!silent) showToast(msg);
       } else if (!silent) {
         const msg =
           data.message ||
-          'Nessun nuovo boxscore trovato al momento sulle API pubbliche; mantenuto dataset 2026–27.';
+          'No new boxscores found on public APIs right now; kept 2026–27 baseline dataset.';
         setSyncSummary(msg);
         showToast(msg);
       }
     } catch {
-      if (!silent) showToast('Sincronizzazione API live temporaneamente non disponibile.');
+      if (!silent) showToast('Live API sync temporarily unavailable.');
     } finally {
       setSyncingLive(false);
     }
@@ -535,7 +541,7 @@ export default function App() {
     applyClientSeo(seo, window.location.origin);
   }, [activeRoute, selectedPlayer, selectedPlayerId, compareAId, compareBId, allPlayers]);
 
-  // Record anonymous page visit once auth state has resolved (excludes admin & /traffico)
+  // Record anonymous page visit once auth state has resolved (excludes admin & /traffic)
   useEffect(() => {
     if (!authReady || adminUser || activeRoute === 'traffic') return;
     const currentPlayerId =
@@ -616,7 +622,7 @@ export default function App() {
     if (!/^[a-zA-Z0-9_-]{2,128}$/.test(playerId)) return;
     const exists = shortlist.includes(playerId);
     if (!exists && shortlist.length >= 50) {
-      showToast('Limite massimo raggiunto: 50 giocatori nella Shortlist.');
+      showToast('Maximum limit reached: 50 players in Shortlist.');
       return;
     }
 
@@ -680,15 +686,15 @@ export default function App() {
   );
 
   const navItems: Array<{ id: Exclude<ActiveRoute, 'dossier'>; label: string; icon: React.ReactNode }> = [
-    { id: 'watchlist', label: 'Watchlist & Dati', icon: <LayoutGrid className="w-4 h-4" /> },
-    { id: 'schedule', label: 'Calendario & Recap', icon: <CalendarDays className="w-4 h-4" /> },
-    { id: 'leaderboard', label: 'Leaderboard & Scatter', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'bigboard', label: 'Big Board & Tier', icon: <ListOrdered className="w-4 h-4" /> },
-    { id: 'feed', label: 'Feed Scouting', icon: <MessageSquareText className="w-4 h-4" /> },
-    { id: 'compare', label: 'Confronto 1v1', icon: <GitCompare className="w-4 h-4" /> },
-    { id: 'api-search', label: 'Cerca & Aggiungi API', icon: <UserPlus className="w-4 h-4" /> },
+    { id: 'watchlist', label: 'Watchlist & Data', icon: <LayoutGrid className="w-4 h-4" /> },
+    { id: 'schedule', label: 'Schedule & Recap', icon: <CalendarDays className="w-4 h-4" /> },
+    { id: 'leaderboard', label: 'Rankings & Scatter', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'bigboard', label: 'Big Board & Tiers', icon: <ListOrdered className="w-4 h-4" /> },
+    { id: 'feed', label: 'Scouting Feed', icon: <MessageSquareText className="w-4 h-4" /> },
+    { id: 'compare', label: '1v1 Compare', icon: <GitCompare className="w-4 h-4" /> },
+    { id: 'api-search', label: 'Search & Add API', icon: <UserPlus className="w-4 h-4" /> },
     ...(adminUser
-      ? [{ id: 'traffic' as const, label: 'Traffico & Visite', icon: <Activity className="w-4 h-4" /> }]
+      ? [{ id: 'traffic' as const, label: 'Traffic & Visits', icon: <Activity className="w-4 h-4" /> }]
       : []),
   ];
 
@@ -696,22 +702,22 @@ export default function App() {
     activeRoute === 'watchlist'
       ? 'Watchlist'
       : activeRoute === 'schedule'
-        ? 'Calendario CET & Recap'
+        ? 'ET Schedule & Recap'
         : activeRoute === 'leaderboard'
-          ? 'Leaderboard & Scatter 2D'
+          ? 'Rankings & 2D Scatter'
           : activeRoute === 'bigboard'
-            ? 'Big Board & Tier'
+            ? 'Big Board & Tiers'
             : activeRoute === 'feed'
-              ? 'Feed Scouting Community'
+              ? 'Community Scouting Feed'
               : activeRoute === 'compare'
-                ? 'Confronto 1v1'
+                ? '1v1 Compare'
                 : activeRoute === 'api-search'
-                  ? 'Ricerca API NCAA'
+                  ? 'ESPN NCAA Search'
                   : activeRoute === 'traffic'
-                    ? 'Traffico & Visite'
-                    : selectedPlayer?.name || 'Scheda Giocatore';
+                    ? 'Traffic & Visits'
+                    : selectedPlayer?.name || 'Player Dossier';
 
-  const italianCount = allPlayers.filter((p) => p.isItalian).length;
+  const internationalCount = allPlayers.filter((p) => p.isInternational).length;
   const draftCount = allPlayers.filter((p) => Boolean(p.draftRank)).length;
 
   return (
@@ -732,7 +738,7 @@ export default function App() {
           </a>
         </div>
 
-        <nav aria-label="Navigazione principale" className="flex-1 p-3 space-y-1">
+        <nav aria-label="Main navigation" className="flex-1 p-3 space-y-1">
           {navItems.map((item) => {
             const active = activeRoute === item.id;
             const href = buildRoutePath(item.id, {
@@ -765,15 +771,15 @@ export default function App() {
         <div className="p-4 border-t border-white/8 space-y-3">
           <div className="text-xs text-slate-400 space-y-1">
             <div className="flex justify-between font-mono-tabular">
-              <span>Italiani D1</span>
-              <span className="text-sky-400 font-semibold">{italianCount}</span>
+              <span>Internationals D1</span>
+              <span className="text-sky-400 font-semibold">{internationalCount}</span>
             </div>
             <div className="flex justify-between font-mono-tabular">
-              <span>Prospetti Draft 2027</span>
+              <span>2027 Draft Prospects</span>
               <span className="text-orange-400 font-semibold">{draftCount}</span>
             </div>
             <div className="flex justify-between font-mono-tabular">
-              <span>Totale Monitorati</span>
+              <span>Total Tracked</span>
               <span className="text-white font-semibold">{allPlayers.length}</span>
             </div>
           </div>
@@ -785,7 +791,7 @@ export default function App() {
             className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium bg-[#121822] hover:bg-[#192231] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncingLive ? 'animate-spin text-[#F97316]' : ''}`} />
-            {syncingLive ? 'Sincronizzazione...' : 'Sincronizza API Live'}
+            {syncingLive ? 'Syncing...' : 'Sync Live API'}
           </button>
 
           {syncSummary && (
@@ -811,7 +817,7 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav aria-label="Navigazione mobile" className="flex-1 p-3 space-y-1">
+            <nav aria-label="Mobile navigation" className="flex-1 p-3 space-y-1">
               {navItems.map((item) => {
                 const active = activeRoute === item.id;
                 const href = buildRoutePath(item.id, {
@@ -849,7 +855,7 @@ export default function App() {
                 className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-medium bg-[#121822] text-slate-200 border border-white/10 rounded-lg"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncingLive ? 'animate-spin' : ''}`} />
-                Sincronizza API Live
+                Sync Live API
               </button>
             </div>
           </div>
@@ -865,7 +871,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Apri menu"
+              aria-label="Open menu"
               className="lg:hidden p-2 -ml-2 text-slate-400 hover:text-white"
             >
               <Menu className="w-5 h-5" />
@@ -880,7 +886,7 @@ export default function App() {
                 }}
                 className="text-slate-400 hover:text-white transition-colors whitespace-nowrap hidden sm:inline"
               >
-                Stagione 2026–27
+                2026–27 Season
               </a>
               <span className="text-slate-600 hidden sm:inline">/</span>
               <span className="font-semibold text-white truncate">{breadcrumbLabel}</span>
@@ -899,7 +905,7 @@ export default function App() {
                 setGlobalQuery(e.target.value);
                 setShowQuickJump(true);
               }}
-              placeholder="Cerca rapidamente un giocatore (es. Sarr, Stokes, Suigo)..."
+              placeholder="Quick search player (e.g. Sarr, Stokes, Krivas)..."
               className="w-full bg-[#121822] border border-white/10 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
             />
 
@@ -950,7 +956,7 @@ export default function App() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-[#121822] border border-white/10 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  Esci
+                  Sign out
                 </button>
               </div>
             ) : (
@@ -960,7 +966,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                Accedi Google
+                Sign in with Google
               </button>
             )}
           </div>

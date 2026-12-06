@@ -14,7 +14,7 @@ interface ScheduleRecapViewProps {
 }
 
 type DayKey = 'yesterday' | 'today' | 'tomorrow';
-type GroupFilter = 'all' | 'italian' | 'draft2027' | 'shortlist';
+type GroupFilter = 'all' | 'international' | 'draft2027' | 'shortlist';
 
 export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
   players,
@@ -53,19 +53,20 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
               name: p.name,
               team: p.team,
               position: p.position,
-              isItalian: p.isItalian,
+              isInternational: p.isInternational,
+              country: p.country,
               draftRank: p.draftRank,
             })),
           }),
         });
-        if (!res.ok) throw new Error('Servizio calendario ESPN temporaneamente non raggiungibile.');
+        if (!res.ok) throw new Error('ESPN schedule service is temporarily unavailable.');
         const json = (await res.json()) as ScheduleGamesResponse;
         setData(json);
       } catch (err) {
         setError(
           err instanceof Error
             ? err.message
-            : 'Impossibile caricare il calendario NCAA al momento.'
+            : 'Unable to load the NCAA schedule right now.'
         );
       } finally {
         setLoading(false);
@@ -82,7 +83,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
     if (!data) return [];
     return data.games.filter((g) => {
       if (groupFilter === 'all') return true;
-      if (groupFilter === 'italian') return g.monitoredPlayers.some((p) => p.isItalian);
+      if (groupFilter === 'international') return g.monitoredPlayers.some((p) => p.isInternational);
       if (groupFilter === 'draft2027') return g.monitoredPlayers.some((p) => Boolean(p.draftRank));
       if (groupFilter === 'shortlist') return g.monitoredPlayers.some((p) => shortlistSet.has(p.id));
       return true;
@@ -99,7 +100,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
       for (const mp of g.monitoredPlayers) {
         if (
           groupFilter === 'all' ||
-          (groupFilter === 'italian' && mp.isItalian) ||
+          (groupFilter === 'international' && mp.isInternational) ||
           (groupFilter === 'draft2027' && Boolean(mp.draftRank)) ||
           (groupFilter === 'shortlist' && shortlistSet.has(mp.id))
         ) {
@@ -122,10 +123,10 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white leading-none">
-              Calendario CET & Recap Notturno
+              NCAA Schedule (ET) &amp; Nightly Recap
             </h1>
             <p className="text-xs text-slate-400 mt-1.5">
-              Orari convertiti in ora italiana (Europe/Rome) · filtrato esclusivamente sulle gare degli {players.length} prospetti monitorati
+              Tip-off times in US Eastern Time (America/New_York) · filtered strictly to our {players.length} tracked prospects
             </p>
           </div>
 
@@ -133,9 +134,9 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
             <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8">
               {(
                 [
-                  { id: 'yesterday', label: 'Recap Ieri' },
-                  { id: 'today', label: 'Oggi & Stanotte' },
-                  { id: 'tomorrow', label: 'Domani' },
+                  { id: 'yesterday', label: "Yesterday's Recap" },
+                  { id: 'today', label: 'Today & Tonight' },
+                  { id: 'tomorrow', label: 'Tomorrow' },
                 ] as const
               ).map((t) => (
                 <button
@@ -158,7 +159,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0A0E14] hover:bg-[#192231] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#F97316]' : ''}`} />
-              Aggiorna
+              Refresh
             </button>
           </div>
         </div>
@@ -168,10 +169,10 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
           <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8 overflow-x-auto max-w-full">
             {(
               [
-                { id: 'all', label: 'Tutti i monitorati' },
-                { id: 'italian', label: 'Italiani NCAA' },
+                { id: 'all', label: 'All Tracked' },
+                { id: 'international', label: 'NCAA Internationals' },
                 { id: 'draft2027', label: 'Draft 2027' },
-                { id: 'shortlist', label: `★ Preferiti (${shortlist.length})` },
+                { id: 'shortlist', label: `★ Shortlist (${shortlist.length})` },
               ] as const
             ).map((g) => (
               <button
@@ -190,9 +191,9 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
           {data && (
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <Calendar className="w-3.5 h-3.5 text-orange-400" />
-              <span className="capitalize text-slate-200 font-medium">{data.dateLabelIt}</span>
+              <span className="text-slate-200 font-medium">{data.dateLabel}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono-tabular">{data.totalD1Games} gare D1 in programma</span>
+              <span className="font-mono-tabular">{data.totalD1Games} D1 games on slate</span>
             </div>
           )}
         </div>
@@ -201,30 +202,30 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
       {/* 4-Column Slate Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-[#121822] border border-white/8 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-400">Partite Rilevanti</div>
+          <div className="text-[11px] text-slate-400">Tracked Matchups</div>
           <div className="mt-1 font-mono-tabular text-xl font-semibold text-white">
             {loading ? '—' : summary.gamesCount}
           </div>
         </div>
         <div className="bg-[#121822] border border-white/8 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-400">Prospetti Coinvolti</div>
+          <div className="text-[11px] text-slate-400">Prospects Playing</div>
           <div className="mt-1 font-mono-tabular text-xl font-semibold text-sky-400">
             {loading ? '—' : summary.playersCount}
           </div>
         </div>
         <div className="bg-[#121822] border border-white/8 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-400">Scontri Diretti (H2H)</div>
+          <div className="text-[11px] text-slate-400">Head-to-Head (H2H)</div>
           <div className="mt-1 font-mono-tabular text-xl font-semibold text-orange-400">
             {loading ? '—' : summary.h2hCount}
           </div>
         </div>
         <div className="bg-[#121822] border border-white/8 rounded-xl p-3.5">
-          <div className="text-[11px] text-slate-400">Gare Live / Fuso Orario</div>
+          <div className="text-[11px] text-slate-400">Live Games / Timezone</div>
           <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
             <span className={`text-xl font-semibold ${summary.liveCount > 0 ? 'text-emerald-400' : 'text-slate-300'}`}>
               {loading ? '—' : summary.liveCount}
             </span>
-            <span className="text-xs text-slate-400">CET (Roma)</span>
+            <span className="text-xs text-slate-400">ET (Eastern)</span>
           </div>
         </div>
       </div>
@@ -238,7 +239,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
             onClick={() => void fetchSchedule(day, true)}
             className="px-4 py-2 text-xs font-medium bg-[#192231] hover:bg-[#243248] text-white rounded-lg border border-white/10"
           >
-            Riprova
+            Retry
           </button>
         </div>
       )}
@@ -257,12 +258,12 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
       {!error && !loading && filteredGames.length === 0 && (
         <div className="bg-[#121822] border border-white/8 rounded-xl p-10 text-center space-y-2">
           <p className="text-sm font-medium text-slate-200">
-            Nessuna partita in programma per i filtri selezionati in questa giornata.
+            No games scheduled for the selected filters on this slate.
           </p>
           <p className="text-xs text-slate-400">
             {groupFilter === 'shortlist' && shortlist.length === 0
-              ? 'Aggiungi almeno un giocatore alla tua Shortlist (icona stella) dalla Watchlist o dal Dossier.'
-              : 'Prova a cambiare giornata (Recap Ieri / Oggi / Domani) o seleziona "Tutti i monitorati".'}
+              ? 'Add at least one player to your Shortlist (star icon) from the Watchlist or Dossier.'
+              : 'Try switching the slate day (Yesterday / Today / Tomorrow) or selecting "All Tracked".'}
           </p>
         </div>
       )}
@@ -274,7 +275,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
             const isLive = game.state === 'in';
             const visiblePlayers = game.monitoredPlayers.filter((mp) => {
               if (groupFilter === 'all') return true;
-              if (groupFilter === 'italian') return mp.isItalian;
+              if (groupFilter === 'international') return mp.isInternational;
               if (groupFilter === 'draft2027') return Boolean(mp.draftRank);
               if (groupFilter === 'shortlist') return shortlistSet.has(mp.id);
               return true;
@@ -295,11 +296,11 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
                       </span>
                     ) : isFinished ? (
                       <span className="font-mono-tabular font-semibold text-slate-200">
-                        {game.statusDetail} · {game.tipoffDateCet}
+                        {game.statusDetail} · {game.tipoffDateEt}
                       </span>
                     ) : (
                       <span className="font-mono-tabular font-semibold text-orange-400">
-                        {game.tipoffCet} · {game.tipoffDateCet}
+                        {game.tipoffEt} · {game.tipoffDateEt}
                       </span>
                     )}
                     {game.broadcast && (
@@ -312,7 +313,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
 
                   {game.isHeadToHead && (
                     <span className="text-[11px] font-semibold text-orange-400 tracking-wide">
-                      SCONTRO DIRETTO H2H
+                      HEAD-TO-HEAD H2H
                     </span>
                   )}
                 </div>
@@ -398,7 +399,7 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onToggleShortlist(mp.id)}
-                            aria-label={isStarred ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
+                            aria-label={isStarred ? 'Remove from shortlist' : 'Add to shortlist'}
                             className="p-1 -ml-1 text-slate-500 hover:text-amber-400 transition-colors"
                           >
                             <Star
@@ -422,7 +423,9 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
                             </div>
                             <div className="text-[11px] text-slate-400">
                               {mp.team} · {mp.position}
-                              {mp.isItalian && <span className="text-sky-400"> · ITA</span>}
+                              {mp.isInternational && (
+                                <span className="text-sky-400"> · {mp.country || 'INTL'}</span>
+                              )}
                               {mp.draftRank && (
                                 <span className="text-orange-400 font-mono-tabular"> · #{mp.draftRank}</span>
                               )}
@@ -448,15 +451,15 @@ export const ScheduleRecapView: React.FC<ScheduleRecapViewProps> = ({
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-slate-500">DNP / Non entrato</span>
+                                <span className="text-[11px] text-slate-500">DNP / Did Not Play</span>
                               )
                             ) : (
-                              <span className="text-[11px] text-slate-500">Boxscore in aggiornamento</span>
+                              <span className="text-[11px] text-slate-500">Boxscore updating...</span>
                             )
                           ) : profile ? (
                             <div className="space-y-0.5">
                               <div className="text-slate-200">
-                                Media: {profile.pts.toFixed(1)} PTS · {profile.reb.toFixed(1)} REB ·{' '}
+                                Avg: {profile.pts.toFixed(1)} PTS · {profile.reb.toFixed(1)} REB ·{' '}
                                 {profile.ast.toFixed(1)} AST
                               </div>
                               <div className="text-[11px] text-slate-400">

@@ -365,7 +365,7 @@ async function fetchEspnPlayerLiveShots(espnId: string, forceRefresh = false): P
       id: eventId,
       date: ev.gameDate || '',
       atVs: ev.atVs || 'vs',
-      opponent: ev.opponent?.shortDisplayName || ev.opponent?.displayName || ev.opponent?.abbreviation || 'Avversario',
+      opponent: ev.opponent?.shortDisplayName || ev.opponent?.displayName || ev.opponent?.abbreviation || 'Opponent',
       result: [ev.gameResult, ev.score].filter(Boolean).join(' '),
     }))
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
@@ -380,7 +380,7 @@ async function fetchEspnPlayerLiveShots(espnId: string, forceRefresh = false): P
     await Promise.all(
       chunk.map(async (ev) => {
         const shortDate = ev.date
-          ? new Date(ev.date).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })
+          ? new Date(ev.date).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })
           : '';
         const gameLabel = `${ev.atVs} ${ev.opponent}${shortDate ? ` (${shortDate})` : ''}`;
 
@@ -538,7 +538,7 @@ async function startServer() {
       });
     } catch (error) {
       res.status(500).json({
-        error: error instanceof Error ? error.message : 'Errore sincronizzazione API ESPN NCAA',
+        error: error instanceof Error ? error.message : 'Failed to sync ESPN NCAA API',
       });
     }
   });
@@ -561,7 +561,20 @@ async function startServer() {
           const name = String(item.displayName);
           const team = item.teamRelationships?.[0]?.core?.displayName || 'NCAA D1';
           const position = mapPosition(item.position);
-          const liveStats = await fetchEspnAthleteLiveStats(espnId, { name, team, position });
+          const [liveStats, bio] = await Promise.all([
+            fetchEspnAthleteLiveStats(espnId, { name, team, position }),
+            fetchJsonWithTimeout<{ birthPlace?: { country?: string } }>(
+              `https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/${encodeURIComponent(espnId)}`,
+              3500
+            ),
+          ]);
+          const rawCountry = bio?.birthPlace?.country?.trim();
+          const normalizedCountry =
+            rawCountry === 'United States'
+              ? 'USA'
+              : rawCountry === 'England' || rawCountry === 'Scotland' || rawCountry === 'Wales' || rawCountry === 'Great Britain'
+                ? 'United Kingdom'
+                : rawCountry;
 
           return {
             espnId,
@@ -572,6 +585,7 @@ async function startServer() {
             classYear: liveStats?.classYear || ('So' as const),
             height: liveStats?.height || '6-5',
             weight: liveStats?.weight || 205,
+            ...(normalizedCountry ? { country: normalizedCountry } : {}),
             source: 'ESPN' as const,
             stats: liveStats || undefined,
           };
@@ -585,7 +599,7 @@ async function startServer() {
       });
     } catch (error) {
       res.status(500).json({
-        error: error instanceof Error ? error.message : 'Errore ricerca API ESPN NCAA',
+        error: error instanceof Error ? error.message : 'Failed to search ESPN NCAA API',
       });
     }
   });
@@ -602,7 +616,7 @@ async function startServer() {
     res.json(result);
   });
 
-  // Live ESPN NCAA Division I Scoreboard (CET Tip-Off + Matched Monitored Players + Real Boxscores)
+  // Live ESPN NCAA Division I Scoreboard (US Eastern Tip-Off + Matched Monitored Players + Real Boxscores)
   const scoreboardCache = new Map<string, { data: unknown; fetchedAt: number }>();
   const eventBoxscoreCache = new Map<
     string,
@@ -690,7 +704,7 @@ async function startServer() {
     return TEAM_ALIASES[expandedState] || TEAM_ALIASES[cleaned] || expandedState;
   }
 
-  function getEasternDateKey(dayOffset: number): { dateKey: string; labelIt: string } {
+  function getEasternDateKey(dayOffset: number): { dateKey: string; dateLabel: string } {
     const now = new Date();
     // Anchor to US Eastern Time so NCAA game slates align with ESPN's daily scoreboard
     const easternParts = new Intl.DateTimeFormat('en-US', {
@@ -707,34 +721,34 @@ async function startServer() {
     const yyyy = anchor.getUTCFullYear();
     const mm = String(anchor.getUTCMonth() + 1).padStart(2, '0');
     const dd = String(anchor.getUTCDate()).padStart(2, '0');
-    const labelIt = new Intl.DateTimeFormat('it-IT', {
+    const dateLabel = new Intl.DateTimeFormat('en-US', {
       timeZone: 'UTC',
       weekday: 'long',
-      day: '2-digit',
       month: 'long',
+      day: '2-digit',
       year: 'numeric',
     }).format(anchor);
 
-    return { dateKey: `${yyyy}${mm}${dd}`, labelIt };
+    return { dateKey: `${yyyy}${mm}${dd}`, dateLabel };
   }
 
-  function formatCetTipoff(iso: string): { tipoffCet: string; tipoffDateCet: string } {
+  function formatEtTipoff(iso: string): { tipoffEt: string; tipoffDateEt: string } {
     const dt = new Date(iso);
     if (Number.isNaN(dt.getTime())) {
-      return { tipoffCet: 'TBD', tipoffDateCet: '' };
+      return { tipoffEt: 'TBD', tipoffDateEt: '' };
     }
-    const timeStr = new Intl.DateTimeFormat('it-IT', {
-      timeZone: 'Europe/Rome',
-      hour: '2-digit',
+    const timeStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      hour: 'numeric',
       minute: '2-digit',
-      hour12: false,
+      hour12: true,
     }).format(dt);
-    const dateStr = new Intl.DateTimeFormat('it-IT', {
-      timeZone: 'Europe/Rome',
-      day: '2-digit',
+    const dateStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
       month: 'short',
+      day: '2-digit',
     }).format(dt);
-    return { tipoffCet: `${timeStr} CET`, tipoffDateCet: dateStr };
+    return { tipoffEt: `${timeStr} ET`, tipoffDateEt: dateStr };
   }
 
   async function fetchEventBoxscoreMap(eventId: string, isLive: boolean) {
@@ -830,7 +844,7 @@ async function startServer() {
       const day: 'yesterday' | 'today' | 'tomorrow' =
         rawDay === 'yesterday' || rawDay === 'tomorrow' ? rawDay : 'today';
       const dayOffset = day === 'yesterday' ? -1 : day === 'tomorrow' ? 1 : 0;
-      const { dateKey, labelIt } = getEasternDateKey(dayOffset);
+      const { dateKey, dateLabel } = getEasternDateKey(dayOffset);
       const forceRefresh = Boolean(req.body?.refresh);
 
       const players: Array<{
@@ -839,9 +853,10 @@ async function startServer() {
         name: string;
         team: string;
         position: 'G' | 'F' | 'C';
-        isItalian: boolean;
+        isInternational: boolean;
+        country?: string;
         draftRank?: number;
-      }> = Array.isArray(req.body?.players) ? req.body.players.slice(0, 220) : [];
+      }> = Array.isArray(req.body?.players) ? req.body.players.slice(0, 260) : [];
 
       // Fetch ESPN D1 scoreboard (cached 4 min for today, 20 min for yesterday/tomorrow)
       const sbTtl = day === 'today' ? 4 * 60 * 1000 : 20 * 60 * 1000;
@@ -908,8 +923,8 @@ async function startServer() {
       const matchedEvents: Array<{
         eventId: string;
         dateIso: string;
-        tipoffCet: string;
-        tipoffDateCet: string;
+        tipoffEt: string;
+        tipoffDateEt: string;
         state: 'pre' | 'in' | 'post';
         statusDetail: string;
         broadcast?: string;
@@ -937,7 +952,8 @@ async function startServer() {
           name: string;
           team: string;
           position: 'G' | 'F' | 'C';
-          isItalian: boolean;
+          isInternational: boolean;
+          country?: string;
           draftRank?: number;
           side: 'home' | 'away';
           boxscore?: {
@@ -1004,22 +1020,22 @@ async function startServer() {
               ? 'post'
               : 'pre';
 
-        const { tipoffCet, tipoffDateCet } = formatCetTipoff(ev.date || '');
+        const { tipoffEt, tipoffDateEt } = formatEtTipoff(ev.date || '');
         const homeRank = home.curatedRank?.current;
         const awayRank = away.curatedRank?.current;
 
         matchedEvents.push({
           eventId: ev.id,
           dateIso: ev.date || '',
-          tipoffCet,
-          tipoffDateCet,
+          tipoffEt,
+          tipoffDateEt,
           state,
           statusDetail:
             state === 'post'
-              ? ev.status?.type?.shortDetail || 'Finale'
+              ? ev.status?.type?.shortDetail || 'Final'
               : state === 'in'
-                ? ev.status?.type?.shortDetail || 'In corso'
-                : tipoffCet,
+                ? ev.status?.type?.shortDetail || 'In Progress'
+                : tipoffEt,
           broadcast: comp?.broadcasts?.[0]?.names?.[0],
           venue: comp?.venue?.fullName,
           homeTeam: {
@@ -1079,30 +1095,30 @@ async function startServer() {
         );
       }
 
-      // Sort: Live first, then H2H, then games with Italians, then chronological
+      // Sort: Live first, then H2H, then games with Internationals, then chronological
       const statePriority = { in: 0, pre: 1, post: 2 };
       matchedEvents.sort((a, b) => {
         if (statePriority[a.state] !== statePriority[b.state]) {
           return statePriority[a.state] - statePriority[b.state];
         }
         if (a.isHeadToHead !== b.isHeadToHead) return a.isHeadToHead ? -1 : 1;
-        const aIta = a.monitoredPlayers.some((p) => p.isItalian) ? 1 : 0;
-        const bIta = b.monitoredPlayers.some((p) => p.isItalian) ? 1 : 0;
-        if (aIta !== bIta) return bIta - aIta;
+        const aIntl = a.monitoredPlayers.some((p) => p.isInternational) ? 1 : 0;
+        const bIntl = b.monitoredPlayers.some((p) => p.isInternational) ? 1 : 0;
+        if (aIntl !== bIntl) return bIntl - aIntl;
         return a.dateIso.localeCompare(b.dateIso);
       });
 
       res.json({
         day,
         dateKey,
-        dateLabelIt: labelIt,
+        dateLabel,
         totalD1Games: events.length,
         matchedGamesCount: matchedEvents.length,
         games: matchedEvents,
       });
     } catch (error) {
       res.status(500).json({
-        error: error instanceof Error ? error.message : 'Errore caricamento calendario NCAA ESPN',
+        error: error instanceof Error ? error.message : 'Failed to load ESPN NCAA schedule',
       });
     }
   });

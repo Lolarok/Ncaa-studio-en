@@ -11,6 +11,22 @@ interface PercentileProfileProps {
   onScopeChange: (scope: 'all' | 'position') => void;
 }
 
+function formatOrdinal(n: number): string {
+  const v = Math.round(n);
+  const mod100 = v % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${v}th`;
+  switch (v % 10) {
+    case 1:
+      return `${v}st`;
+    case 2:
+      return `${v}nd`;
+    case 3:
+      return `${v}rd`;
+    default:
+      return `${v}th`;
+  }
+}
+
 export const PercentileProfile: React.FC<PercentileProfileProps> = ({
   player,
   allPercentiles,
@@ -25,8 +41,8 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
     { label: 'Scoring', value: pct.pts },
     { label: 'TS%', value: pct.tsPct },
     { label: 'Playmaking', value: pct.astPct },
-    { label: 'Difesa', value: pct.dbpm },
-    { label: 'Rimbalzi', value: pct.rebPct },
+    { label: 'Defense', value: pct.dbpm },
+    { label: 'Rebounding', value: pct.rebPct },
     { label: 'On/Off', value: pct.netDiff },
   ];
 
@@ -43,7 +59,7 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
     .join(' ');
 
   const metricRows: Array<{ label: string; raw: string; percentile: number }> = [
-    { label: 'Punti / gara (PTS)', raw: player.pts.toFixed(1), percentile: pct.pts },
+    { label: 'Points / Game (PTS)', raw: player.pts.toFixed(1), percentile: pct.pts },
     { label: 'True Shooting (TS%)', raw: `${player.tsPct.toFixed(1)}%`, percentile: pct.tsPct },
     { label: 'Usage Rate (USG%)', raw: `${player.usgPct.toFixed(1)}%`, percentile: pct.usgPct },
     { label: 'Box Plus/Minus (BPM)', raw: formatSigned(player.bpm), percentile: pct.bpm },
@@ -52,9 +68,9 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
     { label: 'Offensive Rating (ORtg)', raw: player.ortg.toFixed(1), percentile: pct.ortg },
     { label: 'Defensive Rating (DRtg)', raw: player.drtg.toFixed(1), percentile: pct.drtg },
     { label: 'Assist Rate (AST%)', raw: `${player.astPct.toFixed(1)}%`, percentile: pct.astPct },
-    { label: 'Controllo Palla (TOV% inv.)', raw: `${player.tovPct.toFixed(1)}%`, percentile: pct.tovPct },
+    { label: 'Ball Security (TOV% inv.)', raw: `${player.tovPct.toFixed(1)}%`, percentile: pct.tovPct },
     { label: 'Rim Finishing (Rim%)', raw: `${player.rimPct.toFixed(1)}%`, percentile: pct.rimPct },
-    { label: 'Tiro da 3 (3P%)', raw: `${player.threePct.toFixed(1)}%`, percentile: pct.threePct },
+    { label: '3-Point Shooting (3P%)', raw: `${player.threePct.toFixed(1)}%`, percentile: pct.threePct },
   ];
 
   return (
@@ -62,12 +78,12 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
         <div>
           <h3 className="font-display text-xl font-bold tracking-wide text-slate-100">
-            Profilo Percentili
+            Percentile Profile
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Posizionamento relativo da 1° a 99° percentile ·{' '}
-            {scope === 'all' ? 'intera watchlist' : `solo ruolo ${player.position}`}
-            {minMinutes > 0 ? ` (coorte ≥ ${minMinutes} MIN)` : ''}
+            Relative ranking from 1st to 99th percentile ·{' '}
+            {scope === 'all' ? 'full watchlist' : `${player.position} position only`}
+            {minMinutes > 0 ? ` (≥ ${minMinutes} MIN cohort)` : ''}
           </p>
         </div>
 
@@ -79,7 +95,7 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
               scope === 'all' ? 'bg-[#F97316] text-white' : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            Tutta la Watchlist
+            Full Watchlist
           </button>
           <button
             type="button"
@@ -88,7 +104,7 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
               scope === 'position' ? 'bg-[#F97316] text-white' : 'text-slate-400 hover:text-slate-100'
             }`}
           >
-            Solo Ruolo ({player.position})
+            Position Only ({player.position})
           </button>
         </div>
       </div>
@@ -157,7 +173,7 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
             })}
           </svg>
           <div className="text-[11px] text-slate-400 mt-1">
-            Linea tratteggiata = 50° percentile
+            Dashed line = 50th percentile
           </div>
         </div>
 
@@ -171,7 +187,9 @@ export const PercentileProfile: React.FC<PercentileProfileProps> = ({
                   <span className="text-slate-300 truncate">{m.label}</span>
                   <div className="flex items-baseline gap-2 font-mono-tabular shrink-0">
                     <span className="text-white font-semibold">{m.raw}</span>
-                    <span className={`${style.text} font-medium w-8 text-right`}>{m.percentile}°</span>
+                    <span className={`${style.text} font-medium w-9 text-right`}>
+                      {formatOrdinal(m.percentile)}
+                    </span>
                   </div>
                 </div>
                 <div className="h-2 bg-[#0A0E14] rounded-full overflow-hidden border border-white/6">

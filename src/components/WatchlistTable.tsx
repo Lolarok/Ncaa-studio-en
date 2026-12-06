@@ -21,7 +21,7 @@ interface WatchlistTableProps {
   globalQuery: string;
 }
 
-type GroupTab = 'all' | 'italian' | 'draft2027' | 'shortlist' | 'custom';
+type GroupTab = 'all' | 'international' | 'draft2027' | 'shortlist' | 'custom';
 type ViewPreset = 'advanced' | 'onoff' | 'shooting';
 type SortKey =
   | 'name'
@@ -46,7 +46,7 @@ type SortKey =
   | 'draftRank';
 
 const MIN_THRESHOLDS: Array<{ value: MinutesThreshold; label: string }> = [
-  { value: 0, label: 'Tutti' },
+  { value: 0, label: 'All' },
   { value: 10, label: '≥ 10 MIN' },
   { value: 18, label: '≥ 18 MIN' },
 ];
@@ -64,6 +64,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
   const [groupTab, setGroupTab] = useState<GroupTab>('all');
   const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
   const [confFilter, setConfFilter] = useState<string>('ALL');
+  const [countryFilter, setCountryFilter] = useState<string>('ALL');
   const [preset, setPreset] = useState<ViewPreset>('advanced');
   const [localSearch, setLocalSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('bpm');
@@ -76,10 +77,21 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
     return Array.from(set).sort();
   }, [players]);
 
+  const countries = useMemo(() => {
+    const countMap = new Map<string, number>();
+    for (const p of players) {
+      const c = p.country || 'USA';
+      countMap.set(c, (countMap.get(c) || 0) + 1);
+    }
+    return Array.from(countMap.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([country, count]) => ({ country, count }));
+  }, [players]);
+
   const counts = useMemo(() => {
     return {
       all: players.length,
-      italian: players.filter((p) => p.isItalian).length,
+      international: players.filter((p) => p.isInternational).length,
       draft2027: players.filter((p) => Boolean(p.draftRank)).length,
       shortlist: players.filter((p) => shortlistSet.has(p.id)).length,
       custom: players.filter((p) => p.group === 'custom' || Boolean(p.addedByUid)).length,
@@ -90,19 +102,30 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
     const q = (localSearch || globalQuery).trim().toLowerCase();
     return players.filter((p) => {
       if (p.min < minMinutes) return false;
-      if (groupTab === 'italian' && !p.isItalian) return false;
+      if (groupTab === 'international' && !p.isInternational) return false;
       if (groupTab === 'draft2027' && !p.draftRank) return false;
       if (groupTab === 'shortlist' && !shortlistSet.has(p.id)) return false;
       if (groupTab === 'custom' && !p.addedByUid) return false;
       if (posFilter !== 'ALL' && p.position !== posFilter) return false;
       if (confFilter !== 'ALL' && p.conference !== confFilter) return false;
+      if (countryFilter !== 'ALL' && p.country !== countryFilter) return false;
       if (q) {
-        const hay = `${p.name} ${p.team} ${p.conference} ${p.roleLabel} ${p.hometown || ''}`.toLowerCase();
+        const hay = `${p.name} ${p.team} ${p.conference} ${p.roleLabel} ${p.country} ${p.hometown || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [players, minMinutes, groupTab, posFilter, confFilter, localSearch, globalQuery, shortlistSet]);
+  }, [
+    players,
+    minMinutes,
+    groupTab,
+    posFilter,
+    confFilter,
+    countryFilter,
+    localSearch,
+    globalQuery,
+    shortlistSet,
+  ]);
 
   const sorted = useMemo(() => {
     const list = [...filtered];
@@ -182,19 +205,19 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-wide text-white leading-none">
-              Watchlist NCAA 2026–27
+              2026–27 NCAA Watchlist
             </h1>
             <p className="text-xs text-slate-400 mt-1.5">
-              {counts.italian} italiani in Division I · {counts.draft2027} prospetti Big Board Draft 2027 · clicca un giocatore per percentili, On/Off, shot chart e note
+              {counts.international} Division I Internationals · {counts.draft2027} ESPN 2027 NBA Draft Big Board prospects · select a player for percentiles, On/Off, shot chart &amp; notes
             </p>
           </div>
 
           <div className="inline-flex bg-[#121822] p-1 rounded-lg border border-white/8">
             {(
               [
-                { id: 'advanced', label: 'Avanzate' },
+                { id: 'advanced', label: 'Advanced' },
                 { id: 'onoff', label: 'On / Off' },
-                { id: 'shooting', label: 'Tiro & Zone' },
+                { id: 'shooting', label: 'Shooting & Zones' },
               ] as const
             ).map((tab) => (
               <button
@@ -215,10 +238,10 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
         {leaders && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <div className="bg-[#121822] border border-white/8 rounded-xl p-3.5">
-              <div className="text-[11px] text-slate-400">Giocatori Filtrati</div>
+              <div className="text-[11px] text-slate-400">Filtered Players</div>
               <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
                 <span className="text-xl font-semibold text-white">{filtered.length}</span>
-                <span className="text-xs text-slate-400">Media BPM {formatSigned(leaders.avgBpm)}</span>
+                <span className="text-xs text-slate-400">Avg BPM {formatSigned(leaders.avgBpm)}</span>
               </div>
             </div>
 
@@ -231,7 +254,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
               }}
               className="block text-left bg-[#121822] hover:bg-[#17202E] border border-white/8 rounded-xl p-3.5 transition-colors"
             >
-              <div className="text-[11px] text-slate-400">Leader BPM</div>
+              <div className="text-[11px] text-slate-400">BPM Leader</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold text-white truncate">{leaders.byBpm.name}</span>
                 <span className="font-mono-tabular text-sm font-semibold text-emerald-400 shrink-0">
@@ -249,7 +272,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
               }}
               className="block text-left bg-[#121822] hover:bg-[#17202E] border border-white/8 rounded-xl p-3.5 transition-colors"
             >
-              <div className="text-[11px] text-slate-400">Leader Net On/Off</div>
+              <div className="text-[11px] text-slate-400">On/Off Net Leader</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold text-white truncate">{leaders.byOnOff.name}</span>
                 <span className="font-mono-tabular text-sm font-semibold text-emerald-400 shrink-0">
@@ -267,7 +290,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
               }}
               className="block text-left bg-[#121822] hover:bg-[#17202E] border border-white/8 rounded-xl p-3.5 transition-colors"
             >
-              <div className="text-[11px] text-slate-400">Leader True Shooting (TS%)</div>
+              <div className="text-[11px] text-slate-400">True Shooting (TS%) Leader</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="text-sm font-semibold text-white truncate">{leaders.byTs.name}</span>
                 <span className="font-mono-tabular text-sm font-semibold text-emerald-400 shrink-0">
@@ -284,11 +307,11 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
         <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8 overflow-x-auto max-w-full">
           {(
             [
-              { id: 'all' as GroupTab, label: `Tutti (${counts.all})` },
-              { id: 'italian' as GroupTab, label: `Italiani (${counts.italian})` },
+              { id: 'all' as GroupTab, label: `All (${counts.all})` },
+              { id: 'international' as GroupTab, label: `Internationals (${counts.international})` },
               { id: 'draft2027' as GroupTab, label: `Draft 2027 (${counts.draft2027})` },
-              { id: 'shortlist' as GroupTab, label: `★ Preferiti (${counts.shortlist})` },
-              ...(counts.custom > 0 ? [{ id: 'custom' as GroupTab, label: `Aggiunti (${counts.custom})` }] : []),
+              { id: 'shortlist' as GroupTab, label: `★ Shortlist (${counts.shortlist})` },
+              ...(counts.custom > 0 ? [{ id: 'custom' as GroupTab, label: `Custom (${counts.custom})` }] : []),
             ]
           ).map((g) => (
             <button
@@ -340,18 +363,32 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                 posFilter === pos ? 'bg-[#192231] text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              {pos === 'ALL' ? 'Ruoli' : pos}
+              {pos === 'ALL' ? 'Pos' : pos}
             </button>
           ))}
         </div>
 
         <select
-          value={confFilter}
-          onChange={(e) => setConfFilter(e.target.value)}
-          aria-label="Filtra per conference"
+          value={countryFilter}
+          onChange={(e) => setCountryFilter(e.target.value)}
+          aria-label="Filter by country"
           className="bg-[#0A0E14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#F97316]"
         >
-          <option value="ALL">Tutte le Conference</option>
+          <option value="ALL">All Countries ({players.length})</option>
+          {countries.map(({ country, count }) => (
+            <option key={country} value={country}>
+              {country} ({count})
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={confFilter}
+          onChange={(e) => setConfFilter(e.target.value)}
+          aria-label="Filter by conference"
+          className="bg-[#0A0E14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#F97316]"
+        >
+          <option value="ALL">All Conferences</option>
           {conferences.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -365,7 +402,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
             type="text"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Filtra nome, college o città..."
+            placeholder="Filter name, college, or country..."
             className="w-full bg-[#0A0E14] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
           />
         </div>
@@ -377,7 +414,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0A0E14] hover:bg-[#192231] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap disabled:opacity-40"
         >
           <Download className="w-3.5 h-3.5" />
-          Esporta CSV
+          Export CSV
         </button>
       </div>
 
@@ -387,9 +424,9 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-white/10 bg-[#0E141E]">
-                <th className="py-2.5 pl-3 pr-1 w-8 font-medium" aria-label="Preferiti" />
+                <th className="py-2.5 pl-3 pr-1 w-8 font-medium" aria-label="Shortlist" />
                 {renderSortHeader('Rank', 'draftRank', 'right')}
-                {renderSortHeader('Giocatore', 'name', 'left')}
+                {renderSortHeader('Player', 'name', 'left')}
                 <th className="py-2.5 px-2.5 text-left font-medium text-slate-400 whitespace-nowrap">
                   College · Conf
                 </th>
@@ -418,7 +455,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                     <th className="py-2.5 px-2.5 text-right font-medium text-slate-400 whitespace-nowrap">Off DRtg</th>
                     {renderSortHeader('On Net', 'onNet')}
                     {renderSortHeader('Off Net', 'offNet')}
-                    {renderSortHeader('Net On/Off', 'netDiff')}
+                    {renderSortHeader('On/Off Net', 'netDiff')}
                     <th className="py-2.5 px-3 text-right font-medium text-slate-400 whitespace-nowrap">
                       On/Off Pct
                     </th>
@@ -443,8 +480,8 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                 <tr>
                   <td colSpan={14} className="py-10 text-center text-slate-400">
                     {groupTab === 'shortlist' && shortlist.length === 0
-                      ? 'La tua Shortlist è vuota: clicca la stella accanto a un giocatore per aggiungerlo.'
-                      : 'Nessun giocatore corrisponde ai filtri o alla soglia minuti selezionati.'}
+                      ? 'Your Shortlist is empty: click the star next to any player to save them.'
+                      : 'No players match the selected filters or minutes threshold.'}
                   </td>
                 </tr>
               ) : (
@@ -470,7 +507,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                       >
                         <button
                           type="button"
-                          aria-label={isStarred ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
+                          aria-label={isStarred ? 'Remove from shortlist' : 'Add to shortlist'}
                           className="p-1 text-slate-500 hover:text-amber-400 transition-colors"
                         >
                           <Star
@@ -502,7 +539,7 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                         </a>
                         <div className="text-[11px] text-slate-400">
                           {p.position} · {p.classYear} · {p.height}
-                          {p.isItalian && <span className="text-sky-400"> · ITA</span>}
+                          {p.isInternational && <span className="text-sky-400"> · {p.country}</span>}
                           {p.draftRank && <span className="text-orange-400 font-mono-tabular"> · #{p.draftRank}</span>}
                         </div>
                       </td>
@@ -547,8 +584,8 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                                   style={{ width: `${pct?.bpm ?? 50}%` }}
                                 />
                               </div>
-                              <span className={`font-mono-tabular w-7 text-right ${bpmStyle.text}`}>
-                                {pct?.bpm ?? 50}°
+                              <span className={`font-mono-tabular w-9 text-right ${bpmStyle.text}`}>
+                                {pct?.bpm ?? 50}th
                               </span>
                             </div>
                           </td>
@@ -593,8 +630,8 @@ export const WatchlistTable: React.FC<WatchlistTableProps> = ({
                                   style={{ width: `${pct?.netDiff ?? 50}%` }}
                                 />
                               </div>
-                              <span className={`font-mono-tabular w-7 text-right ${onOffStyle.text}`}>
-                                {pct?.netDiff ?? 50}°
+                              <span className={`font-mono-tabular w-9 text-right ${onOffStyle.text}`}>
+                                {pct?.netDiff ?? 50}th
                               </span>
                             </div>
                           </td>

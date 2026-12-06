@@ -18,7 +18,7 @@ interface ScoutingFeedViewProps {
 }
 
 type FeedTypeFilter = 'all' | 'notes' | 'videos';
-type FeedGroupFilter = 'all' | 'italian' | 'draft2027';
+type FeedGroupFilter = 'all' | 'international' | 'draft2027';
 
 type FeedEntry =
   | { kind: 'note'; id: string; createdAt: Date | null; data: ScoutingNote }
@@ -56,7 +56,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
             title: String(data.title || ''),
             content: String(data.content || ''),
             tags: Array.isArray(data.tags) ? (data.tags as NoteTag[]) : [],
-            grade: (data.grade as ScoutGrade) || 'Da Valutare',
+            grade: (data.grade as ScoutGrade) || 'Eval Pending',
             visibility: 'public',
             createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : null,
             updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : null,
@@ -124,11 +124,13 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
     return entries
       .filter((entry) => {
         const player = playerMap.get(entry.data.playerId);
-        if (groupFilter === 'italian' && !player?.isItalian) return false;
+        if (groupFilter === 'international' && !player?.isInternational) return false;
         if (groupFilter === 'draft2027' && !player?.draftRank) return false;
 
         if (q) {
-          const playerHay = player ? `${player.name} ${player.team} ${player.conference}` : entry.data.playerId;
+          const playerHay = player
+            ? `${player.name} ${player.team} ${player.conference} ${player.country}`
+            : entry.data.playerId;
           const entryHay =
             entry.kind === 'note'
               ? `${entry.data.title} ${entry.data.content} ${entry.data.authorName} ${entry.data.grade} ${entry.data.tags.join(' ')}`
@@ -148,20 +150,20 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-wide text-white">
-              Feed Scouting Community
+              Community Scouting Feed
             </h1>
             <p className="text-xs text-slate-400 mt-1">
-              Ultime note tecniche e clip video caricate dagli osservatori su tutta la watchlist 2026–27
+              Latest scouting reports and film clips shared across the 2026–27 NCAA watchlist
             </p>
           </div>
 
           <div className="flex items-center gap-4 text-xs font-mono-tabular text-slate-400">
             <span>
-              <strong className="text-white">{notes.length}</strong> Note
+              <strong className="text-white">{notes.length}</strong> Notes
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <strong className="text-white">{videos.length}</strong> Video
+              <strong className="text-white">{videos.length}</strong> Videos
             </span>
           </div>
         </div>
@@ -170,9 +172,9 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
           <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8">
             {(
               [
-                { id: 'all', label: 'Tutto' },
-                { id: 'notes', label: 'Solo Note' },
-                { id: 'videos', label: 'Solo Video' },
+                { id: 'all', label: 'All' },
+                { id: 'notes', label: 'Notes Only' },
+                { id: 'videos', label: 'Video Only' },
               ] as Array<{ id: FeedTypeFilter; label: string }>
             ).map((opt) => (
               <button
@@ -191,9 +193,9 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
           <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8">
             {(
               [
-                { id: 'all', label: 'Tutti i Gruppi' },
-                { id: 'italian', label: 'Italiani D1' },
-                { id: 'draft2027', label: 'Draft 2027' },
+                { id: 'all', label: 'All Groups' },
+                { id: 'international', label: 'D1 Internationals' },
+                { id: 'draft2027', label: '2027 Draft' },
               ] as Array<{ id: FeedGroupFilter; label: string }>
             ).map((opt) => (
               <button
@@ -215,7 +217,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filtra per giocatore, scout, tag o parola chiave..."
+              placeholder="Filter by player, scout, country, tag, or keyword..."
               className="w-full bg-[#0A0E14] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
             />
           </div>
@@ -231,10 +233,10 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
       ) : unifiedFeed.length === 0 ? (
         <div className="bg-[#121822] border border-white/8 rounded-xl p-10 text-center space-y-2">
           <p className="text-sm text-slate-200 font-medium">
-            Nessun contributo trovato con i filtri selezionati.
+            No scouting entries found with the selected filters.
           </p>
           <p className="text-xs text-slate-400">
-            Apri la scheda di qualsiasi giocatore dalla Watchlist per pubblicare la prima nota tecnica o allegare una clip YouTube.
+            Open any player dossier from the Watchlist to publish the first scouting report or link a YouTube clip.
           </p>
         </div>
       ) : (
@@ -242,12 +244,12 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
           {unifiedFeed.map((entry) => {
             const player = playerMap.get(entry.data.playerId);
             const dateText = entry.createdAt
-              ? entry.createdAt.toLocaleDateString('it-IT', {
+              ? entry.createdAt.toLocaleDateString('en-US', {
                   day: '2-digit',
                   month: 'short',
                   year: 'numeric',
                 })
-              : 'Recente';
+              : 'Recent';
 
             if (entry.kind === 'note') {
               const note = entry.data;
@@ -261,7 +263,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                         <span className="inline-flex items-center gap-1 text-sky-400 font-medium">
                           <FileText className="w-3.5 h-3.5" />
-                          Nota Scouting
+                          Scouting Note
                         </span>
                         <span aria-hidden="true">·</span>
                         {player ? (
@@ -297,7 +299,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
                         onClick={() => onSelectPlayer(player.id)}
                         className="text-orange-400 hover:text-orange-300 font-medium"
                       >
-                        Apri Dossier →
+                        Open Dossier →
                       </button>
                     )}
                   </div>
@@ -319,7 +321,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                       <span className="inline-flex items-center gap-1 text-orange-400 font-medium">
                         <Film className="w-3.5 h-3.5" />
-                        Clip Video · {vid.category}
+                        Video Clip · {vid.category}
                       </span>
                       <span aria-hidden="true">·</span>
                       {player ? (
@@ -351,7 +353,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#192231] hover:bg-[#243248] text-white border border-white/10 rounded-lg transition-colors whitespace-nowrap"
                       >
                         <Play className="w-3.5 h-3.5" />
-                        {isExpanded ? 'Chiudi Player' : 'Guarda qui'}
+                        {isExpanded ? 'Close Player' : 'Watch Here'}
                       </button>
                     )}
                     <a
@@ -361,7 +363,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white border border-white/10 rounded-lg transition-colors whitespace-nowrap"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      Apri
+                      Open
                     </a>
                   </div>
                 </div>
@@ -382,7 +384,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
 
                 <div className="flex items-center justify-between pt-1 border-t border-white/6 text-xs text-slate-400">
                   <span>
-                    Caricato da <strong className="text-slate-200">{vid.authorName}</strong> ·{' '}
+                    Posted by <strong className="text-slate-200">{vid.authorName}</strong> ·{' '}
                     <span className="font-mono-tabular">{dateText}</span>
                   </span>
                   {player && (
@@ -391,7 +393,7 @@ export const ScoutingFeedView: React.FC<ScoutingFeedViewProps> = ({ players, onS
                       onClick={() => onSelectPlayer(player.id)}
                       className="text-orange-400 hover:text-orange-300 font-medium"
                     >
-                      Apri Dossier →
+                      Open Dossier →
                     </button>
                   )}
                 </div>

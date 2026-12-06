@@ -27,15 +27,16 @@ export function exportWatchlistCsv(
   label = 'watchlist'
 ) {
   const headers = [
-    'Giocatore',
+    'Player',
     'College',
     'Conference',
-    'Ruolo',
-    'Classe',
-    'Altezza',
-    'Peso (lbs)',
-    'Italiano',
-    'Rank Draft 2027',
+    'Pos',
+    'Class',
+    'Height',
+    'Weight (lbs)',
+    'Country',
+    'International',
+    'Draft 2027 Rank',
     'GP',
     'MIN',
     'PTS',
@@ -72,7 +73,8 @@ export function exportWatchlistCsv(
       p.classYear,
       p.height,
       p.weight,
-      p.isItalian ? 'Si' : 'No',
+      p.country,
+      p.isInternational ? 'Yes' : 'No',
       p.draftRank ?? '',
       p.gp,
       p.min.toFixed(1),
@@ -97,22 +99,22 @@ export function exportWatchlistCsv(
       p.threePAr.toFixed(1),
       p.ftr.toFixed(1),
       p.onOff.netDiff.toFixed(1),
-      pct ? `${pct.bpm}°` : '',
+      pct ? `${pct.bpm}th` : '',
     ]
       .map(escapeCsvCell)
       .join(',');
   });
 
-  // Add UTF-8 BOM for seamless Excel / Numbers Italian character support
+  // Add UTF-8 BOM for seamless Excel / Numbers international character support
   const csv = `\uFEFF${headers.map(escapeCsvCell).join(',')}\n${rows.join('\n')}`;
   const dateStamp = new Date().toISOString().slice(0, 10);
   triggerDownload(csv, `hoopscope-ncaa-${label}-${dateStamp}.csv`, 'text/csv;charset=utf-8;');
 }
 
 export function exportPlayerDossierReport(player: PlayerProfile, pct: PlayerPercentiles) {
-  const dateStr = new Date().toLocaleDateString('it-IT', {
-    day: '2-digit',
+  const dateStr = new Date().toLocaleDateString('en-US', {
     month: 'long',
+    day: '2-digit',
     year: 'numeric',
   });
 
@@ -124,25 +126,25 @@ export function exportPlayerDossierReport(player: PlayerProfile, pct: PlayerPerc
     .join('\n');
 
   const md = `# Scouting Dossier — ${player.name}
-**Generato il:** ${dateStr} · **Stagione:** NCAA Division I 2026–27 (ESPN Live)
-**College:** ${player.team} (${player.conference}) · **Ruolo:** ${player.roleLabel} (${player.position}) · **Classe:** ${player.classYear}
-**Misure:** ${player.height} / ${player.weight} lbs${player.hometown ? ` · **Origine:** ${player.hometown}` : ''}${player.draftRank ? ` · **Big Board 2027:** #${player.draftRank}` : ''}
+**Generated:** ${dateStr} · **Season:** NCAA Division I 2026–27 (ESPN Live)
+**College:** ${player.team} (${player.conference}) · **Role:** ${player.roleLabel} (${player.position}) · **Class:** ${player.classYear}
+**Measurables:** ${player.height} / ${player.weight} lbs · **Country:** ${player.country}${player.hometown ? ` (${player.hometown})` : ''}${player.draftRank ? ` · **2027 Big Board:** #${player.draftRank}` : ''}
 
 ---
 
-## 1. Boxscore & Metriche Avanzate (${player.gp} GP · ${player.min.toFixed(1)} MIN)
-- **Medie gara:** ${player.pts.toFixed(1)} PTS · ${player.reb.toFixed(1)} REB · ${player.ast.toFixed(1)} AST · ${player.stl.toFixed(1)} STL · ${player.blk.toFixed(1)} BLK
-- **Efficienza:** TS% ${player.tsPct.toFixed(1)}% (${pct.tsPct}° pct) · eFG% ${player.efgPct.toFixed(1)}% · 3PAr ${player.threePAr.toFixed(1)}% · FTr ${player.ftr.toFixed(1)}%
-- **Volume & Regia:** USG% ${player.usgPct.toFixed(1)}% (${pct.usgPct}° pct) · AST% ${player.astPct.toFixed(1)}% (${pct.astPct}° pct) · TOV% ${player.tovPct.toFixed(1)}% (${pct.tovPct}° pct)
-- **Impatto:** BPM ${formatSigned(player.bpm)} (${pct.bpm}° pct) · OBPM ${formatSigned(player.obpm)} · DBPM ${formatSigned(player.dbpm)} · ORtg ${player.ortg.toFixed(1)} · DRtg ${player.drtg.toFixed(1)}
+## 1. Boxscore & Advanced Metrics (${player.gp} GP · ${player.min.toFixed(1)} MIN)
+- **Per-Game Averages:** ${player.pts.toFixed(1)} PTS · ${player.reb.toFixed(1)} REB · ${player.ast.toFixed(1)} AST · ${player.stl.toFixed(1)} STL · ${player.blk.toFixed(1)} BLK
+- **Efficiency:** TS% ${player.tsPct.toFixed(1)}% (${pct.tsPct}th pct) · eFG% ${player.efgPct.toFixed(1)}% · 3PAr ${player.threePAr.toFixed(1)}% · FTr ${player.ftr.toFixed(1)}%
+- **Usage & Playmaking:** USG% ${player.usgPct.toFixed(1)}% (${pct.usgPct}th pct) · AST% ${player.astPct.toFixed(1)}% (${pct.astPct}th pct) · TOV% ${player.tovPct.toFixed(1)}% (${pct.tovPct}th pct)
+- **Impact:** BPM ${formatSigned(player.bpm)} (${pct.bpm}th pct) · OBPM ${formatSigned(player.obpm)} · DBPM ${formatSigned(player.dbpm)} · ORtg ${player.ortg.toFixed(1)} · DRtg ${player.drtg.toFixed(1)}
 
-## 2. Split On / Off Court
+## 2. On / Off Court Splits
 - **ON Court:** ORtg ${player.onOff.onOrtg.toFixed(1)} · DRtg ${player.onOff.onDrtg.toFixed(1)} · Net ${formatSigned(player.onOff.onNet)}
 - **OFF Court:** ORtg ${player.onOff.offOrtg.toFixed(1)} · DRtg ${player.onOff.offDrtg.toFixed(1)} · Net ${formatSigned(player.onOff.offNet)}
-- **Differenziale Net On/Off:** ${formatSigned(player.onOff.netDiff)} (${pct.netDiff}° pct)
+- **On/Off Net Differential:** ${formatSigned(player.onOff.netDiff)} (${pct.netDiff}th pct)
 
-## 3. Distribuzione di Tiro (${player.shotsSource === 'pbp' ? 'PBP Reale ESPN' : 'Profilo Stagionale'})
-| Zona | FGM/A | FG% | Frequenza | vs Media D1 |
+## 3. Shot Distribution (${player.shotsSource === 'pbp' ? 'Live ESPN Play-by-Play' : 'Season Shot Profile'})
+| Zone | FGM/A | FG% | Freq% | vs D1 Avg |
 | --- | ---: | ---: | ---: | ---: |
 ${zoneLines}
 `;

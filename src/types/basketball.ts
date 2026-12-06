@@ -1,62 +1,62 @@
-export type PlayerGroup = 'italian' | 'draft2027' | 'custom';
+export type PlayerGroup = 'international' | 'draft2027' | 'custom';
 export type Position = 'G' | 'F' | 'C';
 export type ClassYear = 'Fr' | 'So' | 'Jr' | 'Sr';
 
 export type ScoutGrade =
   | 'Lottery'
-  | 'Primo Giro'
-  | 'Secondo Giro'
+  | 'First Round'
+  | 'Second Round'
   | 'Two-Way / Monitor'
-  | 'Da Valutare';
+  | 'Eval Pending';
 
 export type NoteTag =
-  | 'Difesa P&R'
-  | 'Tiro'
+  | 'P&R Defense'
+  | 'Shooting'
   | 'Shot Creation'
   | 'Playmaking'
-  | 'Atletismo'
+  | 'Athleticism'
   | 'Rim Finishing'
-  | 'IQ / Lettura'
+  | 'IQ / Reads'
   | 'Motor'
-  | 'Proiezione NBA'
-  | 'Fisico';
+  | 'NBA Projection'
+  | 'Frame / Length';
 
 export type VideoCategory =
   | 'Full Game'
   | 'Highlights'
-  | 'Difesa'
+  | 'Defense'
   | 'Half-Court'
-  | 'Tiro'
-  | 'Possessi';
+  | 'Shooting'
+  | 'Possessions';
 
 export const NOTE_TAGS: NoteTag[] = [
-  'Difesa P&R',
-  'Tiro',
+  'P&R Defense',
+  'Shooting',
   'Shot Creation',
   'Playmaking',
-  'Atletismo',
+  'Athleticism',
   'Rim Finishing',
-  'IQ / Lettura',
+  'IQ / Reads',
   'Motor',
-  'Proiezione NBA',
-  'Fisico',
+  'NBA Projection',
+  'Frame / Length',
 ];
 
 export const SCOUT_GRADES: ScoutGrade[] = [
   'Lottery',
-  'Primo Giro',
-  'Secondo Giro',
+  'First Round',
+  'Second Round',
   'Two-Way / Monitor',
-  'Da Valutare',
+  'Eval Pending',
 ];
 
 export const VIDEO_CATEGORIES: VideoCategory[] = [
   'Full Game',
   'Highlights',
-  'Difesa',
+  'Defense',
   'Half-Court',
-  'Tiro',
-  'Possessi',
+  'Shooting',
+  'Possessions',
 ];
 
 export interface OnOffSplits {
@@ -142,7 +142,8 @@ export interface PlayerProfile {
   roleLabel: string;
   classYear: ClassYear;
   group: PlayerGroup;
-  isItalian: boolean;
+  isInternational: boolean;
+  country: string;
   draftRank?: number;
   height: string;
   weight: number;
@@ -228,7 +229,7 @@ export interface ScoutingVideo {
   createdAt: Date | null;
 }
 
-export type BigBoardType = 'draft2027' | 'italian';
+export type BigBoardType = 'draft2027' | 'international';
 export type BigBoardTierKey = 'tier1' | 'tier2' | 'tier3' | 'tier4' | 'tier5';
 
 export interface BigBoardDoc {
@@ -256,6 +257,7 @@ export interface ApiSearchCandidate {
   classYear: ClassYear;
   height: string;
   weight: number;
+  country?: string;
   source: 'BartTorvik' | 'ESPN';
   stats?: {
     gp?: number;
@@ -371,7 +373,8 @@ export interface ScheduleMonitoredPlayer {
   name: string;
   team: string;
   position: Position;
-  isItalian: boolean;
+  isInternational: boolean;
+  country?: string;
   draftRank?: number;
   side: 'home' | 'away';
   boxscore?: SchedulePlayerBoxscore;
@@ -380,8 +383,8 @@ export interface ScheduleMonitoredPlayer {
 export interface ScheduleGameItem {
   eventId: string;
   dateIso: string;
-  tipoffCet: string;
-  tipoffDateCet: string;
+  tipoffEt: string;
+  tipoffDateEt: string;
   state: 'pre' | 'in' | 'post';
   statusDetail: string;
   broadcast?: string;
@@ -409,9 +412,8 @@ export interface ScheduleGameItem {
 export interface ScheduleGamesResponse {
   day: 'yesterday' | 'today' | 'tomorrow';
   dateKey: string;
-  dateLabelIt: string;
+  dateLabel: string;
   totalD1Games: number;
   matchedGamesCount: number;
   games: ScheduleGameItem[];
 }
-

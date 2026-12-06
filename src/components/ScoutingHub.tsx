@@ -50,8 +50,8 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
   const [showNoteForm, setShowNoteForm] = useState(false);
   const [noteTitle, setNoteTitle] = useState('');
   const [noteContent, setNoteContent] = useState('');
-  const [noteGrade, setNoteGrade] = useState<ScoutGrade>('Primo Giro');
-  const [selectedTags, setSelectedTags] = useState<NoteTag[]>(['Proiezione NBA']);
+  const [noteGrade, setNoteGrade] = useState<ScoutGrade>('First Round');
+  const [selectedTags, setSelectedTags] = useState<NoteTag[]>(['NBA Projection']);
   const [noteError, setNoteError] = useState<string | null>(null);
   const [submittingNote, setSubmittingNote] = useState(false);
 
@@ -59,7 +59,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editNoteTitle, setEditNoteTitle] = useState('');
   const [editNoteContent, setEditNoteContent] = useState('');
-  const [editNoteGrade, setEditNoteGrade] = useState<ScoutGrade>('Primo Giro');
+  const [editNoteGrade, setEditNoteGrade] = useState<ScoutGrade>('First Round');
   const [editNoteTags, setEditNoteTags] = useState<NoteTag[]>([]);
   const [editNoteError, setEditNoteError] = useState<string | null>(null);
   const [savingEditNote, setSavingEditNote] = useState(false);
@@ -110,7 +110,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
               title: String(data.title || ''),
               content: String(data.content || ''),
               tags: Array.isArray(data.tags) ? (data.tags as NoteTag[]) : [],
-              grade: (data.grade as ScoutGrade) || 'Da Valutare',
+              grade: (data.grade as ScoutGrade) || 'Eval Pending',
               visibility: 'public' as const,
               createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : null,
               updatedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate() : null,
@@ -201,11 +201,11 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
     const cleanTitle = editNoteTitle.trim().slice(0, 120);
     const cleanContent = editNoteContent.trim().slice(0, 2000);
     if (cleanTitle.length < 2) {
-      setEditNoteError('Inserisci un titolo di almeno 2 caratteri.');
+      setEditNoteError('Please enter a title of at least 2 characters.');
       return;
     }
     if (cleanContent.length < 5) {
-      setEditNoteError('Inserisci una nota tecnica di almeno 5 caratteri.');
+      setEditNoteError('Please enter a scouting note of at least 5 characters.');
       return;
     }
 
@@ -221,7 +221,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
         updatedAt: serverTimestamp(),
       });
       setEditingNoteId(null);
-      onNotify('Nota di scouting aggiornata.');
+      onNotify('Scouting note updated.');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, path);
     } finally {
@@ -239,11 +239,11 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
     const cleanTitle = noteTitle.trim().slice(0, 120);
     const cleanContent = noteContent.trim().slice(0, 2000);
     if (cleanTitle.length < 2) {
-      setNoteError('Inserisci un titolo di almeno 2 caratteri.');
+      setNoteError('Please enter a title of at least 2 characters.');
       return;
     }
     if (cleanContent.length < 5) {
-      setNoteError('Inserisci una nota tecnica di almeno 5 caratteri.');
+      setNoteError('Please enter a scouting note of at least 5 characters.');
       return;
     }
 
@@ -267,9 +267,9 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
       });
       setNoteTitle('');
       setNoteContent('');
-      setSelectedTags(['Proiezione NBA']);
+      setSelectedTags(['NBA Projection']);
       setShowNoteForm(false);
-      onNotify('Nota di scouting salvata nel cloud condiviso.');
+      onNotify('Scouting note saved to shared cloud archive.');
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, path);
     } finally {
@@ -282,7 +282,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
     try {
       await deleteDoc(doc(db, 'scouting_notes', noteId));
       if (editingNoteId === noteId) setEditingNoteId(null);
-      onNotify('Nota rimossa.');
+      onNotify('Scouting note removed.');
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, path);
     }
@@ -307,11 +307,11 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
     const cleanNotes = editVideoNotes.trim().slice(0, 600);
 
     if (cleanTitle.length < 2) {
-      setEditVideoError('Inserisci un titolo per la clip (min 2 caratteri).');
+      setEditVideoError('Please enter a clip title (min 2 characters).');
       return;
     }
     if (!cleanUrl.startsWith('https://') || cleanUrl.length < 10) {
-      setEditVideoError('Inserisci un link valido che inizi con https://.');
+      setEditVideoError('Please enter a valid URL starting with https://.');
       return;
     }
 
@@ -327,7 +327,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
         notes: cleanNotes,
       });
       setEditingVideoId(null);
-      onNotify('Clip video aggiornata.');
+      onNotify('Video clip updated.');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, path);
     } finally {
@@ -348,11 +348,11 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
     const cleanNotes = videoNotes.trim().slice(0, 600);
 
     if (cleanTitle.length < 2) {
-      setVideoError('Inserisci un titolo per la clip (min 2 caratteri).');
+      setVideoError('Please enter a clip title (min 2 characters).');
       return;
     }
     if (!cleanUrl.startsWith('https://') || cleanUrl.length < 10) {
-      setVideoError('Inserisci un link valido che inizi con https:// (es. YouTube, Hudl, X, Vimeo).');
+      setVideoError('Please enter a valid link starting with https:// (e.g. YouTube, Hudl, X, Vimeo).');
       return;
     }
 
@@ -379,7 +379,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
       setVideoTimestamp('');
       setVideoNotes('');
       setShowVideoForm(false);
-      onNotify('Video salvato nella sala scouting.');
+      onNotify('Video clip saved to film room.');
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, path);
     } finally {
@@ -392,7 +392,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
     try {
       await deleteDoc(doc(db, 'scouting_videos', videoId));
       if (editingVideoId === videoId) setEditingVideoId(null);
-      onNotify('Clip video eliminata.');
+      onNotify('Video clip deleted.');
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, path);
     }
@@ -403,10 +403,10 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
         <div>
           <h3 className="font-display text-xl font-bold tracking-wide text-slate-100">
-            Sala Scouting — Note & Video Collaborativi
+            Film Room — Collaborative Notes &amp; Video
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Archivio condiviso sincronizzato su Firebase per {player.name}
+            Shared archive synced on Firebase for {player.name}
           </p>
         </div>
 
@@ -420,7 +420,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              Note ({notes.length})
+              Notes ({notes.length})
             </button>
             <button
               type="button"
@@ -444,7 +444,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#192231] hover:bg-[#233146] text-white border border-white/10 rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
-              {activeTab === 'notes' ? 'Nuova Nota' : 'Aggiungi Video'}
+              {activeTab === 'notes' ? 'New Note' : 'Add Video'}
             </button>
           ) : (
             <button
@@ -453,7 +453,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors whitespace-nowrap"
             >
               <LogIn className="w-3.5 h-3.5" />
-              Accedi con Google per scrivere
+              Sign in with Google to post
             </button>
           )}
         </div>
@@ -469,18 +469,18 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-400 mb-1.5">Titolo osservazione</label>
+                  <label className="block text-xs text-slate-400 mb-1.5">Report Title</label>
                   <input
                     type="text"
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     maxLength={120}
-                    placeholder="Es. Lettura del pick & roll centrale contro drop coverage"
+                    placeholder="e.g., Central pick & roll reads vs drop coverage"
                     className="w-full bg-[#121822] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Proiezione / Fascia</label>
+                  <label className="block text-xs text-slate-400 mb-1.5">Projection / Grade</label>
                   <select
                     value={noteGrade}
                     onChange={(e) => setNoteGrade(e.target.value as ScoutGrade)}
@@ -497,7 +497,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
 
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-                  <span>Tag tecnici (max 5)</span>
+                  <span>Scouting Tags (max 5)</span>
                   <span className="font-mono-tabular">{selectedTags.length}/5</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -523,14 +523,14 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
 
               <div>
                 <label className="block text-xs text-slate-400 mb-1.5">
-                  Analisi tecnica (punti di forza, aree di crescita, contesto)
+                  Technical Evaluation (strengths, swing skills, context)
                 </label>
                 <textarea
                   rows={4}
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   maxLength={2000}
-                  placeholder="Annota dettagli su meccanica di tiro, footwork difensivo, decision making, tenuta fisica..."
+                  placeholder="Note shooting mechanics, defensive footwork, decision making, physicality..."
                   className="w-full bg-[#121822] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
                 />
               </div>
@@ -543,14 +543,14 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                   onClick={() => setShowNoteForm(false)}
                   className="px-3.5 py-2 text-xs font-medium text-slate-400 hover:text-white transition-colors"
                 >
-                  Annulla
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingNote}
                   className="px-4 py-2 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors disabled:opacity-50"
                 >
-                  {submittingNote ? 'Salvataggio...' : 'Pubblica Nota'}
+                  {submittingNote ? 'Saving...' : 'Publish Note'}
                 </button>
               </div>
             </form>
@@ -565,10 +565,10 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
           ) : notes.length === 0 ? (
             <div className="bg-[#0A0E14] border border-white/8 rounded-xl p-8 text-center space-y-3">
               <p className="text-sm text-slate-300">
-                Nessuna nota di scouting ancora pubblicata per {player.name}.
+                No scouting notes published yet for {player.name}.
               </p>
               <p className="text-xs text-slate-500">
-                Le note aggiunte vengono salvate su Firestore e condivise con tutti gli osservatori.
+                Published notes are saved to Firestore and shared across all scouts.
               </p>
               <button
                 type="button"
@@ -576,7 +576,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                {user ? 'Scrivi la prima nota' : 'Accedi con Google per scrivere'}
+                {user ? 'Write the first note' : 'Sign in with Google to post'}
               </button>
             </div>
           ) : (
@@ -597,7 +597,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                     >
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="md:col-span-2">
-                          <label className="block text-xs text-slate-400 mb-1">Titolo osservazione</label>
+                          <label className="block text-xs text-slate-400 mb-1">Report Title</label>
                           <input
                             type="text"
                             value={editNoteTitle}
@@ -607,7 +607,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-slate-400 mb-1">Proiezione / Fascia</label>
+                          <label className="block text-xs text-slate-400 mb-1">Projection / Grade</label>
                           <select
                             value={editNoteGrade}
                             onChange={(e) => setEditNoteGrade(e.target.value as ScoutGrade)}
@@ -624,7 +624,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
 
                       <div>
                         <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
-                          <span>Tag tecnici (max 5)</span>
+                          <span>Scouting Tags (max 5)</span>
                           <span className="font-mono-tabular">{editNoteTags.length}/5</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -649,7 +649,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">Analisi tecnica</label>
+                        <label className="block text-xs text-slate-400 mb-1">Technical Evaluation</label>
                         <textarea
                           rows={4}
                           value={editNoteContent}
@@ -667,14 +667,14 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           onClick={() => setEditingNoteId(null)}
                           className="px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors"
                         >
-                          Annulla
+                          Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={savingEditNote}
                           className="px-4 py-1.5 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors disabled:opacity-50"
                         >
-                          {savingEditNote ? 'Salvataggio...' : 'Salva modifiche'}
+                          {savingEditNote ? 'Saving...' : 'Save changes'}
                         </button>
                       </div>
                     </form>
@@ -694,7 +694,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                             <>
                               <span aria-hidden="true">·</span>
                               <span className="font-mono-tabular">
-                                {note.createdAt.toLocaleDateString('it-IT', {
+                                {note.createdAt.toLocaleDateString('en-US', {
                                   day: '2-digit',
                                   month: 'short',
                                   year: 'numeric',
@@ -705,7 +705,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           {isEdited && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-slate-500">modificata</span>
+                              <span className="text-slate-500">edited</span>
                             </>
                           )}
                         </div>
@@ -716,7 +716,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           <button
                             type="button"
                             onClick={() => startEditingNote(note)}
-                            title="Modifica nota"
+                            title="Edit note"
                             className="p-1.5 text-slate-500 hover:text-orange-400 transition-colors rounded-md"
                           >
                             <Pencil className="w-4 h-4" />
@@ -724,7 +724,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           <button
                             type="button"
                             onClick={() => handleDeleteNote(note.id)}
-                            title="Elimina nota"
+                            title="Delete note"
                             className="p-1.5 text-slate-500 hover:text-rose-400 transition-colors rounded-md"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -758,18 +758,18 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
             >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-xs text-slate-400 mb-1.5">Titolo clip o partita</label>
+                  <label className="block text-xs text-slate-400 mb-1.5">Clip or Game Title</label>
                   <input
                     type="text"
                     value={videoTitle}
                     onChange={(e) => setVideoTitle(e.target.value)}
                     maxLength={120}
-                    placeholder="Es. vs Kansas — Tutte le difese sul perimetro e transizioni"
+                    placeholder="e.g., vs Kansas — All perimeter defense & transition reps"
                     className="w-full bg-[#121822] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Categoria</label>
+                  <label className="block text-xs text-slate-400 mb-1.5">Category</label>
                   <select
                     value={videoCategory}
                     onChange={(e) => setVideoCategory(e.target.value as VideoCategory)}
@@ -787,7 +787,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-xs text-slate-400 mb-1.5">
-                    Link video HTTPS (YouTube embedded automatico, Hudl, Vimeo, X)
+                    HTTPS Video Link (auto-embeds YouTube, Hudl, Vimeo, X)
                   </label>
                   <input
                     type="url"
@@ -799,26 +799,26 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Timestamp (opzionale)</label>
+                  <label className="block text-xs text-slate-400 mb-1.5">Timestamp (optional)</label>
                   <input
                     type="text"
                     value={videoTimestamp}
                     onChange={(e) => setVideoTimestamp(e.target.value)}
                     maxLength={20}
-                    placeholder="Es. 1:24"
+                    placeholder="e.g., 1:24"
                     className="w-full bg-[#121822] border border-white/10 rounded-lg px-3 py-2 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5">Nota tattica (opzionale)</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Tactical Note (optional)</label>
                 <textarea
                   rows={2}
                   value={videoNotes}
                   onChange={(e) => setVideoNotes(e.target.value)}
                   maxLength={600}
-                  placeholder="Cosa osservare in questa sequenza..."
+                  placeholder="What to look for in this possession sequence..."
                   className="w-full bg-[#121822] border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
                 />
               </div>
@@ -831,14 +831,14 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                   onClick={() => setShowVideoForm(false)}
                   className="px-3.5 py-2 text-xs font-medium text-slate-400 hover:text-white transition-colors"
                 >
-                  Annulla
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingVideo}
                   className="px-4 py-2 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors disabled:opacity-50"
                 >
-                  {submittingVideo ? 'Salvataggio...' : 'Salva Video'}
+                  {submittingVideo ? 'Saving...' : 'Save Video'}
                 </button>
               </div>
             </form>
@@ -853,10 +853,10 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
           ) : videos.length === 0 ? (
             <div className="bg-[#0A0E14] border border-white/8 rounded-xl p-8 text-center space-y-3">
               <p className="text-sm text-slate-300">
-                Nessuna clip video collegata ancora per {player.name}.
+                No video clips linked yet for {player.name}.
               </p>
               <p className="text-xs text-slate-500">
-                Puoi incollare link YouTube (riproducibili direttamente qui con timestamp), Hudl o X.
+                Paste YouTube links (playable inline with timestamps), Hudl, or X clips.
               </p>
               <button
                 type="button"
@@ -864,7 +864,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                {user ? 'Aggiungi primo video' : 'Accedi con Google per aggiungere'}
+                {user ? 'Add first video' : 'Sign in with Google to add'}
               </button>
             </div>
           ) : (
@@ -883,7 +883,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                     >
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="md:col-span-2">
-                          <label className="block text-xs text-slate-400 mb-1">Titolo clip o partita</label>
+                          <label className="block text-xs text-slate-400 mb-1">Clip or Game Title</label>
                           <input
                             type="text"
                             value={editVideoTitle}
@@ -893,7 +893,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-slate-400 mb-1">Categoria</label>
+                          <label className="block text-xs text-slate-400 mb-1">Category</label>
                           <select
                             value={editVideoCategory}
                             onChange={(e) => setEditVideoCategory(e.target.value as VideoCategory)}
@@ -910,7 +910,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="md:col-span-2">
-                          <label className="block text-xs text-slate-400 mb-1">Link video HTTPS</label>
+                          <label className="block text-xs text-slate-400 mb-1">HTTPS Video Link</label>
                           <input
                             type="url"
                             value={editVideoUrl}
@@ -932,7 +932,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">Nota tattica</label>
+                        <label className="block text-xs text-slate-400 mb-1">Tactical Note</label>
                         <textarea
                           rows={2}
                           value={editVideoNotes}
@@ -950,14 +950,14 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           onClick={() => setEditingVideoId(null)}
                           className="px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors"
                         >
-                          Annulla
+                          Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={savingEditVideo}
                           className="px-4 py-1.5 text-xs font-medium bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors disabled:opacity-50"
                         >
-                          {savingEditVideo ? 'Salvataggio...' : 'Salva modifiche'}
+                          {savingEditVideo ? 'Saving...' : 'Save changes'}
                         </button>
                       </div>
                     </form>
@@ -986,7 +986,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                             <>
                               <span aria-hidden="true">·</span>
                               <span className="font-mono-tabular">
-                                {vid.createdAt.toLocaleDateString('it-IT', {
+                                {vid.createdAt.toLocaleDateString('en-US', {
                                   day: '2-digit',
                                   month: 'short',
                                 })}
@@ -1004,7 +1004,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#192231] hover:bg-[#243248] text-white border border-white/10 rounded-lg transition-colors whitespace-nowrap"
                           >
                             <Play className="w-3.5 h-3.5" />
-                            {isExpanded ? 'Chiudi Player' : 'Guarda qui'}
+                            {isExpanded ? 'Close Player' : 'Watch Here'}
                           </button>
                         )}
                         <a
@@ -1014,14 +1014,14 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white border border-white/10 rounded-lg transition-colors whitespace-nowrap"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
-                          Apri Link
+                          Open Link
                         </a>
                         {user && user.uid === vid.authorUid && (
                           <>
                             <button
                               type="button"
                               onClick={() => startEditingVideo(vid)}
-                              title="Modifica video"
+                              title="Edit video"
                               className="p-1.5 text-slate-500 hover:text-orange-400 transition-colors rounded-md"
                             >
                               <Pencil className="w-4 h-4" />
@@ -1029,7 +1029,7 @@ export const ScoutingHub: React.FC<ScoutingHubProps> = ({ player, user, onSignIn
                             <button
                               type="button"
                               onClick={() => handleDeleteVideo(vid.id)}
-                              title="Elimina video"
+                              title="Delete video"
                               className="p-1.5 text-slate-500 hover:text-rose-400 transition-colors rounded-md"
                             >
                               <Trash2 className="w-4 h-4" />

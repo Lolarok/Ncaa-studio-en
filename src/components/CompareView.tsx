@@ -87,10 +87,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
     format: (v: number) => string;
     lowerIsBetter?: boolean;
   }> = [
-    { label: 'Indice DNA 5-Assi', valA: dnaA.overallScore, valB: dnaB.overallScore, format: (v) => `${v}/99` },
-    { label: 'Punti / gara (PTS)', valA: playerA.pts, valB: playerB.pts, format: (v) => v.toFixed(1) },
-    { label: 'Rimbalzi / gara (REB)', valA: playerA.reb, valB: playerB.reb, format: (v) => v.toFixed(1) },
-    { label: 'Assist / gara (AST)', valA: playerA.ast, valB: playerB.ast, format: (v) => v.toFixed(1) },
+    { label: '5-Axis DNA Index', valA: dnaA.overallScore, valB: dnaB.overallScore, format: (v) => `${v}/99` },
+    { label: 'Points / Game (PTS)', valA: playerA.pts, valB: playerB.pts, format: (v) => v.toFixed(1) },
+    { label: 'Rebounds / Game (REB)', valA: playerA.reb, valB: playerB.reb, format: (v) => v.toFixed(1) },
+    { label: 'Assists / Game (AST)', valA: playerA.ast, valB: playerB.ast, format: (v) => v.toFixed(1) },
     { label: 'True Shooting (TS%)', valA: playerA.tsPct, valB: playerB.tsPct, format: (v) => `${v.toFixed(1)}%` },
     { label: 'Effective FG (eFG%)', valA: playerA.efgPct, valB: playerB.efgPct, format: (v) => `${v.toFixed(1)}%` },
     { label: 'Shot Quality (xFG%)', valA: sqA.expectedFgPct, valB: sqB.expectedFgPct, format: (v) => `${v.toFixed(1)}%` },
@@ -111,7 +111,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
     },
     { label: 'Net On / Off', valA: playerA.onOff.netDiff, valB: playerB.onOff.netDiff, format: (v) => formatSigned(v) },
     { label: 'Rim Finishing (Rim%)', valA: playerA.rimPct, valB: playerB.rimPct, format: (v) => `${v.toFixed(1)}%` },
-    { label: 'Tiro da 3 (3P%)', valA: playerA.threePct, valB: playerB.threePct, format: (v) => `${v.toFixed(1)}%` },
+    { label: '3-Point Shooting (3P%)', valA: playerA.threePct, valB: playerB.threePct, format: (v) => `${v.toFixed(1)}%` },
     {
       label: 'Turnover Rate (TOV%)',
       valA: playerA.tovPct,
@@ -128,17 +128,17 @@ export const CompareView: React.FC<CompareViewProps> = ({
       <div className="bg-[#121822] border border-white/8 rounded-xl p-5 space-y-5">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-wide text-white">
-            Confronto 1v1 Prospetti
+            Head-to-Head Prospect Comparison
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
-            Sovrapponi Radar DNA 5-Assi, archetipi primari, Shot Quality xFG% e metriche avanzate
+            Overlay 5-Axis Skill DNA radars, primary archetypes, Shot Quality xFG%, and advanced splits
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-[#0A0E14] border border-orange-500/35 rounded-xl p-4 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-orange-400 font-semibold">Giocatore A</span>
+              <span className="text-orange-400 font-semibold">Player A</span>
               <a
                 href={buildPlayerPath(playerA.id)}
                 onClick={(e) => {
@@ -148,7 +148,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 }}
                 className="text-slate-400 hover:text-white underline underline-offset-2"
               >
-                Apri scheda
+                Open dossier
               </a>
             </div>
             <select
@@ -163,18 +163,18 @@ export const CompareView: React.FC<CompareViewProps> = ({
               ))}
             </select>
             <div className="text-xs text-slate-400">
-              {playerA.team} · {playerA.conference} · {playerA.roleLabel} · {playerA.height}
+              {playerA.team} · {playerA.conference} · {playerA.roleLabel} · {playerA.height} · {playerA.country}
             </div>
             {archA && (
               <div className="text-[11px] text-orange-300 font-medium">
-                Archetipo: {archA.label} ({archA.pct}%)
+                Archetype: {archA.label} ({archA.pct}%)
               </div>
             )}
           </div>
 
           <div className="bg-[#0A0E14] border border-sky-500/35 rounded-xl p-4 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-sky-400 font-semibold">Giocatore B</span>
+              <span className="text-sky-400 font-semibold">Player B</span>
               <a
                 href={buildPlayerPath(playerB.id)}
                 onClick={(e) => {
@@ -184,7 +184,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 }}
                 className="text-slate-400 hover:text-white underline underline-offset-2"
               >
-                Apri scheda
+                Open dossier
               </a>
             </div>
             <select
@@ -199,11 +199,11 @@ export const CompareView: React.FC<CompareViewProps> = ({
               ))}
             </select>
             <div className="text-xs text-slate-400">
-              {playerB.team} · {playerB.conference} · {playerB.roleLabel} · {playerB.height}
+              {playerB.team} · {playerB.conference} · {playerB.roleLabel} · {playerB.height} · {playerB.country}
             </div>
             {archB && (
               <div className="text-[11px] text-sky-300 font-medium">
-                Archetipo: {archB.label} ({archB.pct}%)
+                Archetype: {archB.label} ({archB.pct}%)
               </div>
             )}
           </div>
@@ -215,7 +215,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
         <div className="lg:col-span-5 bg-[#121822] border border-white/8 rounded-xl p-5 flex flex-col items-center space-y-4">
           <div className="w-full flex items-center justify-between text-xs border-b border-white/8 pb-3">
             <span className="text-orange-400 font-semibold truncate">{playerA.name}</span>
-            <span className="text-slate-500 font-mono">DNA 5-Assi</span>
+            <span className="text-slate-500 font-mono">5-Axis DNA</span>
             <span className="text-sky-400 font-semibold truncate">{playerB.name}</span>
           </div>
 
@@ -301,7 +301,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 <th className="text-right py-3 px-4 font-semibold text-orange-400 w-28">
                   {playerA.name.split(' ').slice(-1)[0]}
                 </th>
-                <th className="text-center py-3 px-3 font-medium">Metrica</th>
+                <th className="text-center py-3 px-3 font-medium">Metric</th>
                 <th className="text-left py-3 px-4 font-semibold text-sky-400 w-28">
                   {playerB.name.split(' ').slice(-1)[0]}
                 </th>

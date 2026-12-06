@@ -41,16 +41,16 @@ service cloud.firestore {
       return tags is list
         && tags.size() <= 5
         && tags.hasOnly([
-          'Difesa P&R',
-          'Tiro',
+          'P&R Defense',
+          'Shooting',
           'Shot Creation',
           'Playmaking',
-          'Atletismo',
+          'Athleticism',
           'Rim Finishing',
-          'IQ / Lettura',
+          'IQ / Reads',
           'Motor',
-          'Proiezione NBA',
-          'Fisico'
+          'NBA Projection',
+          'Frame / Length'
         ]);
     }
 
@@ -69,7 +69,7 @@ service cloud.firestore {
         && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
         && data.content is string && data.content.size() >= 5 && data.content.size() <= 2000
         && isValidNoteTags(data.tags)
-        && data.grade in ['Lottery', 'Primo Giro', 'Secondo Giro', 'Two-Way / Monitor', 'Da Valutare']
+        && data.grade in ['Lottery', 'First Round', 'Second Round', 'Two-Way / Monitor', 'Eval Pending']
         && data.visibility == 'public'
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -89,7 +89,7 @@ service cloud.firestore {
         && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
         && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
         && data.url is string && data.url.size() >= 10 && data.url.size() <= 500 && data.url.matches('^https://.*')
-        && data.category in ['Full Game', 'Highlights', 'Difesa', 'Half-Court', 'Tiro', 'Possessi']
+        && data.category in ['Full Game', 'Highlights', 'Defense', 'Half-Court', 'Shooting', 'Possessions']
         && data.timestampLabel is string && data.timestampLabel.size() <= 20
         && data.notes is string && data.notes.size() <= 600
         && data.visibility == 'public'
@@ -102,14 +102,14 @@ service cloud.firestore {
 
     function isValidCustomPlayer(data, playerId) {
       return data.keys().hasAll([
-          'id', 'espnId', 'name', 'team', 'conference', 'position', 'classYear', 'group',
+          'id', 'espnId', 'name', 'team', 'conference', 'position', 'classYear', 'group', 'country',
           'height', 'weight', 'gp', 'min', 'pts', 'reb', 'ast', 'stl', 'blk',
           'tsPct', 'efgPct', 'usgPct', 'ortg', 'drtg', 'bpm', 'obpm', 'dbpm',
           'astPct', 'tovPct', 'orebPct', 'drebPct', 'ftr', 'threePAr',
           'rimPct', 'midPct', 'threePct', 'addedByUid', 'addedByName', 'visibility', 'createdAt'
         ])
         && data.keys().hasOnly([
-          'id', 'espnId', 'name', 'team', 'conference', 'position', 'classYear', 'group',
+          'id', 'espnId', 'name', 'team', 'conference', 'position', 'classYear', 'group', 'country',
           'height', 'weight', 'gp', 'min', 'pts', 'reb', 'ast', 'stl', 'blk',
           'tsPct', 'efgPct', 'usgPct', 'ortg', 'drtg', 'bpm', 'obpm', 'dbpm',
           'astPct', 'tovPct', 'orebPct', 'drebPct', 'ftr', 'threePAr',
@@ -122,7 +122,8 @@ service cloud.firestore {
         && data.conference is string && data.conference.size() >= 1 && data.conference.size() <= 40
         && data.position in ['G', 'F', 'C']
         && data.classYear in ['Fr', 'So', 'Jr', 'Sr']
-        && data.group in ['italian', 'draft2027', 'custom']
+        && data.group in ['international', 'draft2027', 'custom']
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
         && data.height is string && data.height.size() >= 1 && data.height.size() <= 20
         && isFiniteInRange(data.weight, 120, 360)
         && isFiniteInRange(data.gp, 0, 50)
@@ -180,7 +181,7 @@ service cloud.firestore {
         ])
         && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid == request.auth.uid
         && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
-        && data.boardType in ['draft2027', 'italian']
+        && data.boardType in ['draft2027', 'international']
         && boardId == request.auth.uid + '_' + data.boardType
         && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
         && isValidTierList(data.tier1)
@@ -330,7 +331,7 @@ service cloud.firestore {
         && isValidSiteVisit(incoming())
         && incoming().createdAt == request.time;
       allow update: if false;
-      allow delete: if isValidId(visitId) && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(visitId) && isAdmin();
     }
   }
 }

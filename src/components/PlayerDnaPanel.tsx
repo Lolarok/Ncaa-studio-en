@@ -67,15 +67,15 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
         <div>
           <h3 className="font-display text-xl font-bold tracking-wide text-slate-100">
-            DNA 5-Assi, Archetipi & Profili Simili
+            5-Axis Skill DNA, Archetypes &amp; Statistical Comps
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Profilazione quantitativa 5-Assi (coorte {minMinutes > 0 ? `≥ ${minMinutes} MIN` : 'completa'}), ruoli probabilistici e comparazioni multivariate
+            Quantitative 5-axis profiling ({minMinutes > 0 ? `≥ ${minMinutes} MIN cohort` : 'full cohort'}), probabilistic roles, and multivariate comps
           </p>
         </div>
 
         <div className="flex items-baseline gap-2.5 font-mono-tabular">
-          <span className="text-xs font-sans text-slate-400">Indice DNA</span>
+          <span className="text-xs font-sans text-slate-400">DNA Index</span>
           <span className={`text-2xl font-bold ${overallStyle.text}`}>{dna.overallScore}</span>
           <span className="text-xs text-slate-500">/ 99</span>
         </div>
@@ -88,7 +88,7 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
             viewBox="0 0 280 270"
             className="w-full max-w-[290px] h-auto"
             role="img"
-            aria-label={`Radar DNA 5-Assi di ${player.name}`}
+            aria-label={`5-Axis Skill DNA Radar for ${player.name}`}
           >
             {[25, 50, 75, 100].map((level) => {
               const pts = dna.axes
@@ -211,10 +211,10 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
           <div className="bg-[#0A0E14] border border-white/8 rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h4 className="text-sm font-semibold text-white">
-                Archetipi Probabilistici (Profilo Ibrido)
+                Probabilistic Archetypes (Hybrid Profile)
               </h4>
               <span className="text-[11px] text-slate-400">
-                Primario: <strong className="text-orange-400">{topArchetypes[0]?.label}</strong>
+                Primary: <strong className="text-orange-400">{topArchetypes[0]?.label}</strong>
               </span>
             </div>
 
@@ -232,7 +232,7 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
                 <div
                   className={`${ARCHETYPE_BAR_COLORS[3]} h-full`}
                   style={{ width: `${otherPct}%` }}
-                  title={`Altri ruoli: ${otherPct}%`}
+                  title={`Other roles: ${otherPct}%`}
                 />
               )}
             </div>
@@ -260,16 +260,16 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
           <div className="bg-[#0A0E14] border border-white/8 rounded-xl p-4 space-y-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h4 className="text-sm font-semibold text-white">
-                Profili Statisticamente Simili (Top 3 Comps)
+                Statistically Similar Prospects (Top 3 Comps)
               </h4>
               <span className="text-[11px] text-slate-400">
-                Distanza multivariata su 13 metriche + taglia
+                Multivariate distance across 13 metrics + frame
               </span>
             </div>
 
             {comps.length === 0 ? (
               <p className="text-xs text-slate-500">
-                Dati insufficienti per calcolare comparazioni statistiche.
+                Insufficient data to calculate statistical comparisons.
               </p>
             ) : (
               <div className="divide-y divide-white/6">
@@ -296,7 +296,7 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        Affinità chiave: <span className="text-slate-300">{comp.sharedStrength}</span>
+                        Key overlap: <span className="text-slate-300">{comp.sharedStrength}</span>
                         {' · '}
                         <span className="font-mono-tabular text-slate-400">
                           {comp.player.pts.toFixed(1)} PTS · {comp.player.tsPct.toFixed(1)}% TS
@@ -307,7 +307,7 @@ export const PlayerDnaPanel: React.FC<PlayerDnaPanelProps> = ({
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right font-mono-tabular">
                         <div className="text-sm font-bold text-emerald-400">{comp.similarityPct}%</div>
-                        <div className="text-[10px] text-slate-500">affinità</div>
+                        <div className="text-[10px] text-slate-500">match</div>
                       </div>
                       <a
                         href={buildComparePath(player.id, comp.player.id)}

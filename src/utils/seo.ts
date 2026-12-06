@@ -30,37 +30,37 @@ export interface SeoMetadata {
 
 export const STATIC_ROUTE_PATHS: Record<Exclude<AppRoute, 'dossier'>, string> = {
   watchlist: '/',
-  schedule: '/calendario',
-  leaderboard: '/classifiche',
+  schedule: '/schedule',
+  leaderboard: '/rankings',
   bigboard: '/big-board',
-  feed: '/feed-scouting',
-  compare: '/confronto',
-  'api-search': '/cerca-api',
-  traffic: '/traffico',
+  feed: '/feed',
+  compare: '/compare',
+  'api-search': '/search',
+  traffic: '/traffic',
 };
 
 const PATH_TO_STATIC_ROUTE: Record<string, Exclude<AppRoute, 'dossier'>> = {
   '/': 'watchlist',
   '/watchlist': 'watchlist',
-  '/calendario': 'schedule',
-  '/classifiche': 'leaderboard',
+  '/schedule': 'schedule',
+  '/rankings': 'leaderboard',
   '/leaderboard': 'leaderboard',
   '/big-board': 'bigboard',
-  '/feed-scouting': 'feed',
-  '/confronto': 'compare',
-  '/cerca-api': 'api-search',
-  '/traffico': 'traffic',
+  '/feed': 'feed',
+  '/compare': 'compare',
+  '/search': 'api-search',
+  '/traffic': 'traffic',
 };
 
 export function buildPlayerPath(playerId: string): string {
-  return `/giocatori/${encodeURIComponent(playerId)}`;
+  return `/players/${encodeURIComponent(playerId)}`;
 }
 
 export function buildComparePath(playerAId?: string, playerBId?: string): string {
   if (playerAId && playerBId) {
-    return `/confronto/${encodeURIComponent(playerAId)}-vs-${encodeURIComponent(playerBId)}`;
+    return `/compare/${encodeURIComponent(playerAId)}/${encodeURIComponent(playerBId)}`;
   }
-  return '/confronto';
+  return '/compare';
 }
 
 export function buildRoutePath(
@@ -89,8 +89,8 @@ export function parseAppPath(pathname: string, knownPlayerIds?: Set<string>): Pa
     };
   }
 
-  // Player dossier route: /giocatori/:playerId
-  const playerMatch = cleanPath.match(/^\/giocatori\/([^/]+)$/i);
+  // Player dossier route: /players/:playerId
+  const playerMatch = cleanPath.match(/^\/players\/([^/]+)$/i);
   if (playerMatch) {
     let playerId = '';
     try {
@@ -115,16 +115,28 @@ export function parseAppPath(pathname: string, knownPlayerIds?: Set<string>): Pa
     }
   }
 
-  // Compare pair route: /confronto/:a-vs-:b
-  const compareMatch = cleanPath.match(/^\/confronto\/([a-zA-Z0-9_-]+)-vs-([a-zA-Z0-9_-]+)$/i);
-  if (compareMatch) {
-    const a = compareMatch[1];
-    const b = compareMatch[2];
+  // Compare pair route: /compare/:idA/:idB (canonical) or /compare/:a-vs-:b (alias)
+  const compareSlashMatch = cleanPath.match(/^\/compare\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)$/i);
+  if (compareSlashMatch) {
+    const a = compareSlashMatch[1];
+    const b = compareSlashMatch[2];
     return {
       route: 'compare',
       compareAId: a,
       compareBId: b,
       isCanonical: cleanPath === buildComparePath(a, b),
+    };
+  }
+
+  const compareVsMatch = cleanPath.match(/^\/compare\/([a-zA-Z0-9_-]+)-vs-([a-zA-Z0-9_-]+)$/i);
+  if (compareVsMatch) {
+    const a = compareVsMatch[1];
+    const b = compareVsMatch[2];
+    return {
+      route: 'compare',
+      compareAId: a,
+      compareBId: b,
+      isCanonical: false,
     };
   }
 
@@ -164,7 +176,7 @@ export function buildSeoMetadata(
   const base = normalizeOrigin(origin);
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const totalCount = players.length;
-  const italianCount = players.filter((p) => p.isItalian).length;
+  const internationalCount = players.filter((p) => p.isInternational).length;
 
   const webAppNode = {
     '@type': 'WebApplication',
@@ -172,12 +184,12 @@ export function buildSeoMetadata(
     url: `${base}/`,
     applicationCategory: 'SportsApplication',
     operatingSystem: 'All',
-    inLanguage: 'it',
-    description: `Piattaforma di scouting e analytics avanzate NCAA Division I 2026–27 con ${totalCount} profili (${italianCount} italiani D1 e prospetti NBA Draft 2027), mappe di tiro xFG%, DNA 5-Assi e calendario ora italiana.`,
+    inLanguage: 'en',
+    description: `Advanced NCAA Division I 2026–27 scouting & analytics platform tracking ${totalCount} players (${internationalCount} active NCAA Internationals and ESPN Top 100 NBA Draft 2027 prospects) with xFG% shot charts, 5-Axis Skill DNA, and US Eastern (ET) schedules.`,
     offers: {
       '@type': 'Offer',
       price: '0',
-      priceCurrency: 'EUR',
+      priceCurrency: 'USD',
     },
   };
 
@@ -185,13 +197,13 @@ export function buildSeoMetadata(
     const player = playerMap.get(parsed.playerId);
     if (player) {
       const canonicalPath = buildPlayerPath(player.id);
-      const roleTag = player.isItalian
-        ? 'Giocatore italiano NCAA D1'
+      const roleTag = player.isInternational
+        ? `NCAA D1 International Prospect (${player.country})`
         : player.draftRank
-          ? `Prospetto NBA Draft 2027 (#${player.draftRank})`
-          : 'Prospetto NCAA Division I';
-      const title = `${player.name} (${player.team}) — Statistiche NCAA, xFG% & Scouting | HoopScope`;
-      const description = `${roleTag} a ${player.team} (${player.conference}). Stagione 2026–27: ${player.pts.toFixed(1)} PTS, ${player.reb.toFixed(1)} REB, ${player.ast.toFixed(1)} AST, TS% ${player.tsPct.toFixed(1)}%, Shot Chart xFG% e DNA 5-Assi.`;
+          ? `2027 NBA Draft Prospect (#${player.draftRank})`
+          : 'NCAA Division I Prospect';
+      const title = `${player.name} (${player.team}) — NCAA Stats, xFG% & Scouting | HoopScope`;
+      const description = `${roleTag} at ${player.team} (${player.conference}). 2026–27 Season: ${player.pts.toFixed(1)} PTS, ${player.reb.toFixed(1)} REB, ${player.ast.toFixed(1)} AST, ${player.tsPct.toFixed(1)}% TS, xFG% Shot Chart & 5-Axis Skill DNA.`;
 
       return {
         title,
@@ -208,7 +220,7 @@ export function buildSeoMetadata(
               url: `${base}${canonicalPath}`,
               jobTitle: `NCAA Division I Basketball Player (${player.roleLabel})`,
               height: player.height,
-              ...(player.isItalian ? { nationality: 'Italy' } : {}),
+              ...(player.country ? { nationality: player.country } : {}),
               memberOf: {
                 '@type': 'SportsTeam',
                 name: player.team,
@@ -218,7 +230,7 @@ export function buildSeoMetadata(
             {
               '@type': 'BreadcrumbList',
               itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Watchlist NCAA', item: `${base}/` },
+                { '@type': 'ListItem', position: 1, name: 'NCAA Watchlist', item: `${base}/` },
                 {
                   '@type': 'ListItem',
                   position: 2,
@@ -239,8 +251,8 @@ export function buildSeoMetadata(
     if (pA && pB) {
       const canonicalPath = buildComparePath(pA.id, pB.id);
       return {
-        title: `${pA.name} vs ${pB.name} — Confronto 1v1 NCAA | HoopScope`,
-        description: `Confronto 1v1 NCAA 2026–27 tra ${pA.name} (${pA.team}) e ${pB.name} (${pB.team}): Radar DNA 5-Assi, xFG%, TS%, BPM, On/Off e archetipi tattici.`,
+        title: `${pA.name} vs ${pB.name} — 1v1 NCAA Comparison | HoopScope`,
+        description: `2026–27 NCAA 1v1 comparison between ${pA.name} (${pA.team}) and ${pB.name} (${pB.team}): 5-Axis Skill DNA Radar, xFG%, TS%, BPM, On/Off splits, and archetypes.`,
         canonicalPath,
         ogType: 'website',
         jsonLd: {
@@ -251,7 +263,7 @@ export function buildSeoMetadata(
               '@type': 'BreadcrumbList',
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-                { '@type': 'ListItem', position: 2, name: 'Confronto 1v1', item: `${base}/confronto` },
+                { '@type': 'ListItem', position: 2, name: '1v1 Compare', item: `${base}/compare` },
                 {
                   '@type': 'ListItem',
                   position: 3,
@@ -266,10 +278,10 @@ export function buildSeoMetadata(
     }
 
     return {
-      title: 'Confronto 1v1 Prospetti NCAA & Radar DNA 5-Assi | HoopScope',
+      title: '1v1 NCAA Prospect Comparison & 5-Axis DNA Radar | HoopScope',
       description:
-        'Confronta testa a testa due giocatori NCAA Division I su Radar DNA 5-Assi, Shot Quality xFG%, percentili, BPM e split On/Off.',
-      canonicalPath: '/confronto',
+        'Compare any two NCAA Division I prospects head-to-head across 5-Axis Skill DNA, Shot Quality xFG%, percentiles, BPM, and On/Off court splits.',
+      canonicalPath: '/compare',
       ogType: 'website',
       jsonLd: {
         '@context': 'https://schema.org',
@@ -280,10 +292,10 @@ export function buildSeoMetadata(
 
   if (parsed.route === 'schedule') {
     return {
-      title: 'Calendario NCAA Ora Italiana (CET) & Recap Notturno | HoopScope',
+      title: 'NCAA Schedule (ET) & Nightly Boxscore Recap | HoopScope',
       description:
-        'Orari italiani (CET), risultati live e boxscore notturni degli italiani in NCAA Division I e dei prospetti NBA Draft 2027.',
-      canonicalPath: '/calendario',
+        'US Eastern Time (ET) tip-off schedules, live scores, and nightly boxscores for NCAA Division I Internationals and 2027 NBA Draft prospects.',
+      canonicalPath: '/schedule',
       ogType: 'website',
       jsonLd: {
         '@context': 'https://schema.org',
@@ -293,7 +305,7 @@ export function buildSeoMetadata(
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-              { '@type': 'ListItem', position: 2, name: 'Calendario & Recap', item: `${base}/calendario` },
+              { '@type': 'ListItem', position: 2, name: 'Schedule & Recap', item: `${base}/schedule` },
             ],
           },
         ],
@@ -313,10 +325,10 @@ export function buildSeoMetadata(
       }));
 
     return {
-      title: 'Classifiche Percentili & Scatter 2D NCAA 2026–27 | HoopScope',
+      title: 'Percentile Rankings & 2D Scatter Lab NCAA 2026–27 | HoopScope',
       description:
-        'Esplora classifiche percentili e Scatter Plot 2D per PTS, TS%, BPM, Net On/Off e difesa sui migliori prospetti NCAA Division I e italiani.',
-      canonicalPath: '/classifiche',
+        'Explore percentile rankings and interactive 2D scatter plots for PTS, TS%, BPM, On/Off Net Diff, and defense across NCAA Division I Internationals and Draft 2027 prospects.',
+      canonicalPath: '/rankings',
       ogType: 'website',
       jsonLd: {
         '@context': 'https://schema.org',
@@ -324,7 +336,7 @@ export function buildSeoMetadata(
           webAppNode,
           {
             '@type': 'ItemList',
-            name: 'Top Prospetti NCAA per BPM — HoopScope 2026–27',
+            name: 'Top NCAA Prospects by BPM — HoopScope 2026–27',
             itemListElement: topPlayers,
           },
         ],
@@ -334,9 +346,9 @@ export function buildSeoMetadata(
 
   if (parsed.route === 'bigboard') {
     return {
-      title: 'Big Board NBA Draft 2027 & Tier Italiani NCAA | HoopScope',
+      title: '2027 NBA Draft Big Board & Internationals Tiers | HoopScope',
       description:
-        'Crea, salva e condividi la tua Big Board a 5 tier per il Draft NBA 2027 e per il ranking dei giocatori italiani in NCAA Division I.',
+        'Build, save, and share your 5-tier 2027 NBA Draft Big Board and NCAA Division I Internationals ranking alongside community consensus.',
       canonicalPath: '/big-board',
       ogType: 'website',
       jsonLd: {
@@ -348,10 +360,10 @@ export function buildSeoMetadata(
 
   if (parsed.route === 'feed') {
     return {
-      title: 'Feed Scouting & Sala Video NCAA | HoopScope',
+      title: 'Scouting Feed & Film Room NCAA | HoopScope',
       description:
-        'Leggi gli ultimi report di scouting, valutazioni Draft e clip video condivise dalla community sui prospetti NCAA Division I.',
-      canonicalPath: '/feed-scouting',
+        'Read the latest community scouting reports, draft grades, and film clips for NCAA Division I Internationals and 2027 Draft prospects.',
+      canonicalPath: '/feed',
       ogType: 'website',
       jsonLd: {
         '@context': 'https://schema.org',
@@ -362,10 +374,10 @@ export function buildSeoMetadata(
 
   if (parsed.route === 'api-search') {
     return {
-      title: 'Ricerca Live Giocatori NCAA Division I (ESPN) | HoopScope',
+      title: 'Live ESPN NCAA Division I Player Search | HoopScope',
       description:
-        'Cerca qualsiasi giocatore attivo in NCAA Division I tramite API ESPN live e aggiungilo alla watchlist di scouting condivisa.',
-      canonicalPath: '/cerca-api',
+        'Search any active NCAA Division I player via the live ESPN API and add them directly to the shared scouting watchlist.',
+      canonicalPath: '/search',
       ogType: 'website',
       jsonLd: {
         '@context': 'https://schema.org',
@@ -376,9 +388,9 @@ export function buildSeoMetadata(
 
   if (parsed.route === 'traffic') {
     return {
-      title: 'Traffico & Visite (Area Riservata) | HoopScope NCAA',
-      description: 'Statistiche di accesso riservate all’amministratore di HoopScope NCAA.',
-      canonicalPath: '/traffico',
+      title: 'Traffic & Analytics (Admin Only) | HoopScope NCAA',
+      description: 'Private site traffic analytics restricted to the HoopScope NCAA administrator.',
+      canonicalPath: '/traffic',
       ogType: 'website',
       noIndex: true,
       jsonLd: {
@@ -390,8 +402,8 @@ export function buildSeoMetadata(
 
   // Default Home / Watchlist
   return {
-    title: 'HoopScope NCAA — Scouting & Analytics Avanzate 2026–27',
-    description: `Scouting NCAA Division I 2026–27 per ${italianCount} giocatori italiani e prospetti NBA Draft 2027: percentili, Shot Chart xFG%, DNA 5-Assi e calendario CET.`,
+    title: 'HoopScope NCAA — International Scouting & Advanced Analytics 2026–27',
+    description: `2026–27 NCAA Division I scouting for ${internationalCount} International prospects & ESPN Top 100 2027 NBA Draft prospects: percentiles, xFG% Shot Charts, 5-Axis DNA, and ET schedule.`,
     canonicalPath: '/',
     ogType: 'website',
     jsonLd: {
@@ -400,7 +412,7 @@ export function buildSeoMetadata(
         webAppNode,
         {
           '@type': 'ItemList',
-          name: 'Watchlist Prospetti NCAA 2026–27',
+          name: '2026–27 NCAA Prospects Watchlist',
           numberOfItems: totalCount,
           itemListElement: players.slice(0, 20).map((p, idx) => ({
             '@type': 'ListItem',
@@ -434,7 +446,7 @@ export function renderSeoHeadTags(seo: SeoMetadata, origin: string): string {
     ...(seo.noIndex ? [`<meta name="robots" content="noindex, nofollow" />`] : []),
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:site_name" content="HoopScope NCAA" />`,
-    `<meta property="og:locale" content="it_IT" />`,
+    `<meta property="og:locale" content="en_US" />`,
     `<meta property="og:type" content="${seo.ogType}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
     `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
@@ -471,7 +483,7 @@ export function applyClientSeo(seo: SeoMetadata, origin: string): void {
     robotsEl.remove();
   }
   setMeta('property', 'og:site_name', 'HoopScope NCAA');
-  setMeta('property', 'og:locale', 'it_IT');
+  setMeta('property', 'og:locale', 'en_US');
   setMeta('property', 'og:type', seo.ogType);
   setMeta('property', 'og:url', canonicalUrl);
   setMeta('property', 'og:title', seo.title);
@@ -504,18 +516,18 @@ export function buildSitemapXml(origin: string, players: PlayerProfile[]): strin
 
   const staticEntries: Array<{ path: string; changefreq: string; priority: string }> = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
-    { path: '/calendario', changefreq: 'hourly', priority: '0.9' },
-    { path: '/classifiche', changefreq: 'daily', priority: '0.9' },
+    { path: '/schedule', changefreq: 'hourly', priority: '0.9' },
+    { path: '/rankings', changefreq: 'daily', priority: '0.9' },
     { path: '/big-board', changefreq: 'daily', priority: '0.8' },
-    { path: '/feed-scouting', changefreq: 'daily', priority: '0.8' },
-    { path: '/confronto', changefreq: 'weekly', priority: '0.8' },
-    { path: '/cerca-api', changefreq: 'weekly', priority: '0.7' },
+    { path: '/feed', changefreq: 'daily', priority: '0.8' },
+    { path: '/compare', changefreq: 'weekly', priority: '0.8' },
+    { path: '/search', changefreq: 'weekly', priority: '0.7' },
   ];
 
   const playerEntries = players.map((p) => ({
     path: buildPlayerPath(p.id),
     changefreq: 'daily',
-    priority: p.isItalian || (p.draftRank && p.draftRank <= 20) ? '0.85' : '0.75',
+    priority: p.isInternational || (p.draftRank && p.draftRank <= 20) ? '0.85' : '0.75',
   }));
 
   const urls = [...staticEntries, ...playerEntries]

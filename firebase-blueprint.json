@@ -2,7 +2,7 @@
   "entities": {
     "ScoutingNote": {
       "title": "ScoutingNote",
-      "description": "Nota di scouting collaborativa associata a un giocatore NCAA.",
+      "description": "Collaborative scouting note associated with an NCAA Division I player.",
       "type": "object",
       "properties": {
         "playerId": {
@@ -10,55 +10,55 @@
           "minLength": 2,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Identificativo del giocatore nella watchlist."
+          "description": "Watchlist player identifier."
         },
         "authorUid": {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "UID Firebase dell'autore."
+          "description": "Firebase UID of the note author."
         },
         "authorName": {
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "description": "Nome pubblico dello scout."
+          "description": "Public display name of the scout."
         },
         "title": {
           "type": "string",
           "minLength": 2,
           "maxLength": 120,
-          "description": "Titolo sintetico dell'osservazione."
+          "description": "Short observation headline."
         },
         "content": {
           "type": "string",
           "minLength": 5,
           "maxLength": 2000,
-          "description": "Testo dettagliato della nota tecnica."
+          "description": "Detailed technical scouting report."
         },
         "tags": {
           "type": "array",
-          "description": "Fino a 5 tag tecnici dall'elenco predefinito."
+          "description": "Up to 5 technical tags from the predefined allowlist."
         },
         "grade": {
           "type": "string",
-          "enum": ["Lottery", "Primo Giro", "Secondo Giro", "Two-Way / Monitor", "Da Valutare"],
-          "description": "Fascia di proiezione scouting."
+          "enum": ["Lottery", "First Round", "Second Round", "Two-Way / Monitor", "Eval Pending"],
+          "description": "Scouting draft projection tier."
         },
         "visibility": {
           "type": "string",
           "enum": ["public"],
-          "description": "Visibilita pubblica nella sala scouting."
+          "description": "Public visibility in the shared film room."
         },
         "createdAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Timestamp server di creazione."
+          "description": "Server creation timestamp."
         },
         "updatedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Timestamp server di aggiornamento."
+          "description": "Server update timestamp."
         }
       },
       "required": [
@@ -76,7 +76,7 @@
     },
     "ScoutingVideo": {
       "title": "ScoutingVideo",
-      "description": "Clip video o partita collegata alla scheda giocatore.",
+      "description": "Game clip or highlight link attached to a player dossier.",
       "type": "object",
       "properties": {
         "playerId": {
@@ -108,7 +108,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["Full Game", "Highlights", "Difesa", "Half-Court", "Tiro", "Possessi"]
+          "enum": ["Full Game", "Highlights", "Defense", "Half-Court", "Shooting", "Possessions"]
         },
         "timestampLabel": {
           "type": "string",
@@ -144,7 +144,7 @@
     },
     "CustomPlayer": {
       "title": "CustomPlayer",
-      "description": "Giocatore NCAA importato dalla ricerca API e salvato nella watchlist condivisa.",
+      "description": "NCAA player imported via live API search and saved to the shared watchlist.",
       "type": "object",
       "properties": {
         "id": {
@@ -183,7 +183,12 @@
         },
         "group": {
           "type": "string",
-          "enum": ["italian", "draft2027", "custom"]
+          "enum": ["international", "draft2027", "custom"]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
         },
         "height": {
           "type": "string",
@@ -245,6 +250,7 @@
         "position",
         "classYear",
         "group",
+        "country",
         "height",
         "weight",
         "gp",
@@ -279,7 +285,7 @@
     },
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Profilo privato dello scout autenticato.",
+      "description": "Private profile for an authenticated scout.",
       "type": "object",
       "properties": {
         "uid": {
@@ -294,7 +300,7 @@
         },
         "shortlist": {
           "type": "array",
-          "description": "Lista personale di giocatori preferiti dello scout (max 50 ID giocatore)."
+          "description": "Scout's personal shortlist of favorite player IDs (max 50)."
         },
         "createdAt": {
           "type": "string",
@@ -309,7 +315,7 @@
     },
     "BigBoard": {
       "title": "BigBoard",
-      "description": "Big Board personale condivisa (Draft 2027 o Ranking Italiani) strutturata in 5 tier per il consenso community.",
+      "description": "Shared personal Big Board (2027 Draft or Internationals Ranking) structured in 5 tiers for community consensus.",
       "type": "object",
       "properties": {
         "ownerUid": {
@@ -324,7 +330,7 @@
         },
         "boardType": {
           "type": "string",
-          "enum": ["draft2027", "italian"]
+          "enum": ["draft2027", "international"]
         },
         "title": {
           "type": "string",
@@ -333,23 +339,23 @@
         },
         "tier1": {
           "type": "array",
-          "description": "Giocatori nel Tier 1 (max 25 ID giocatore)."
+          "description": "Players in Tier 1 (max 25 player IDs)."
         },
         "tier2": {
           "type": "array",
-          "description": "Giocatori nel Tier 2 (max 25 ID giocatore)."
+          "description": "Players in Tier 2 (max 25 player IDs)."
         },
         "tier3": {
           "type": "array",
-          "description": "Giocatori nel Tier 3 (max 25 ID giocatore)."
+          "description": "Players in Tier 3 (max 25 player IDs)."
         },
         "tier4": {
           "type": "array",
-          "description": "Giocatori nel Tier 4 (max 25 ID giocatore)."
+          "description": "Players in Tier 4 (max 25 player IDs)."
         },
         "tier5": {
           "type": "array",
-          "description": "Giocatori nel Tier 5 (max 25 ID giocatore)."
+          "description": "Players in Tier 5 (max 25 player IDs)."
         },
         "visibility": {
           "type": "string",
@@ -381,7 +387,7 @@
     },
     "SiteVisit": {
       "title": "SiteVisit",
-      "description": "Evento anonimo di visualizzazione pagina per il monitoraggio traffico riservato all'amministratore.",
+      "description": "Anonymous page view telemetry event restricted exclusively to the site administrator.",
       "type": "object",
       "properties": {
         "sessionId": {
@@ -448,27 +454,27 @@
   "firestore": {
     "/scouting_notes/{noteId}": {
       "schema": { "$ref": "#/entities/ScoutingNote" },
-      "description": "Note di scouting condivise per i giocatori monitorati."
+      "description": "Shared scouting notes for monitored prospects."
     },
     "/scouting_videos/{videoId}": {
       "schema": { "$ref": "#/entities/ScoutingVideo" },
-      "description": "Link e clip video condivisi per i giocatori monitorati."
+      "description": "Shared video clips and game film links for monitored prospects."
     },
     "/custom_players/{playerId}": {
       "schema": { "$ref": "#/entities/CustomPlayer" },
-      "description": "Giocatori NCAA aggiunti dagli utenti tramite ricerca API."
+      "description": "NCAA D1 players added by scouts via live API search."
     },
     "/big_boards/{boardId}": {
       "schema": { "$ref": "#/entities/BigBoard" },
-      "description": "Big Board personali Draft 2027 e Ranking Italiani per il consenso community (ID deterministico uid_boardType)."
+      "description": "Personal 2027 Draft and Internationals Big Boards for community consensus (deterministic ID uid_boardType)."
     },
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Profili privati degli scout autenticati."
+      "description": "Private profiles for authenticated scouts."
     },
     "/site_visits/{visitId}": {
       "schema": { "$ref": "#/entities/SiteVisit" },
-      "description": "Eventi anonimi di visualizzazione pagina leggibili e cancellabili esclusivamente dall'amministratore."
+      "description": "Anonymous page view events readable and deletable exclusively by the admin."
     }
   }
 }

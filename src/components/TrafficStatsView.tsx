@@ -13,7 +13,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { PlayerProfile } from '../types/basketball';
 import { buildPlayerPath, isPlainLeftClick } from '../utils/seo';
-import { ADMIN_EMAIL, getRomeDayKey, isAdminUser, SiteVisitRecord } from '../utils/traffic';
+import { ADMIN_EMAIL, getEasternDayKey, isAdminUser, SiteVisitRecord } from '../utils/traffic';
 import { Lock, LogIn, RefreshCw, Trash2 } from 'lucide-react';
 
 interface TrafficStatsViewProps {
@@ -28,25 +28,25 @@ interface TrafficStatsViewProps {
 type PeriodFilter = 'today' | '7d' | '30d' | 'all';
 
 const ROUTE_LABELS: Record<SiteVisitRecord['route'], string> = {
-  watchlist: 'Watchlist & Dati',
-  schedule: 'Calendario & Recap',
+  watchlist: 'Watchlist & Data',
+  schedule: 'Schedule & Recap',
   leaderboard: 'Leaderboard & Scatter',
-  bigboard: 'Big Board & Tier',
-  feed: 'Feed Scouting',
-  compare: 'Confronto 1v1',
-  'api-search': 'Ricerca API',
-  dossier: 'Schede Giocatori',
+  bigboard: 'Big Board & Tiers',
+  feed: 'Scouting Feed',
+  compare: '1v1 Comparison',
+  'api-search': 'API Search',
+  dossier: 'Player Dossiers',
 };
 
 function getDayKeyOffset(daysAgo: number): string {
   const d = new Date(Date.now() - daysAgo * 86400 * 1000);
-  return getRomeDayKey(d);
+  return getEasternDayKey(d);
 }
 
 function formatDayShort(dayKey: string): string {
   const parts = dayKey.split('-');
   if (parts.length !== 3) return dayKey;
-  return `${parts[2]}/${parts[1]}`;
+  return `${parts[1]}/${parts[2]}`;
 }
 
 export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
@@ -113,7 +113,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
     return () => unsub();
   }, [adminAuthorized, reloadTick]);
 
-  const todayKey = useMemo(() => getRomeDayKey(), []);
+  const todayKey = useMemo(() => getEasternDayKey(), []);
   const minDayKey = useMemo(() => {
     if (period === 'today') return todayKey;
     if (period === '7d') return getDayKeyOffset(6);
@@ -159,7 +159,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
 
       byRoute.set(v.route, (byRoute.get(v.route) || 0) + 1);
 
-      const refKey = v.referrerHost && v.referrerHost !== 'direct' ? v.referrerHost : 'Diretto';
+      const refKey = v.referrerHost && v.referrerHost !== 'direct' ? v.referrerHost : 'Direct';
       byReferrer.set(refKey, (byReferrer.get(refKey) || 0) + 1);
 
       if (v.playerId) {
@@ -258,7 +258,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
         await batch.commit();
       }
       setConfirmClear(false);
-      onNotify('Storico visite azzerato.');
+      onNotify('Visit history cleared.');
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, 'site_visits');
     } finally {
@@ -275,11 +275,11 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
         </div>
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl font-bold tracking-wide text-white">
-            Area Riservata — Traffico & Visite
+            Restricted Area — Traffic &amp; Visits
           </h1>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Questa pagina mostra le statistiche di accesso dell’app ed è accessibile esclusivamente
-            all’account amministratore ({ADMIN_EMAIL}).
+            This page displays app access analytics and is restricted exclusively to the
+            administrator account ({ADMIN_EMAIL}).
           </p>
         </div>
 
@@ -291,7 +291,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
-              Accedi con Google
+              Sign in with Google
             </button>
           ) : (
             <a
@@ -303,7 +303,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
               }}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#192231] hover:bg-[#233146] text-slate-100 border border-white/10 rounded-lg transition-colors"
             >
-              Torna alla Watchlist
+              Back to Watchlist
             </a>
           )}
         </div>
@@ -323,10 +323,10 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-wide text-white">
-              Traffico & Visite App
+              App Traffic &amp; Visits
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
-              Pannello privato visibile solo a {ADMIN_EMAIL} · Le tue navigazioni e i bot sono esclusi automaticamente
+              Private dashboard visible only to {ADMIN_EMAIL} · Admin navigation and bots are excluded automatically
             </p>
           </div>
 
@@ -334,10 +334,10 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
             <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8">
               {(
                 [
-                  { id: 'today', label: 'Oggi' },
-                  { id: '7d', label: '7 giorni' },
-                  { id: '30d', label: '30 giorni' },
-                  { id: 'all', label: 'Tutto' },
+                  { id: 'today', label: 'Today' },
+                  { id: '7d', label: '7 Days' },
+                  { id: '30d', label: '30 Days' },
+                  { id: 'all', label: 'All Time' },
                 ] as Array<{ id: PeriodFilter; label: string }>
               ).map((opt) => (
                 <button
@@ -361,7 +361,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0A0E14] hover:bg-[#192231] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#F97316]' : ''}`} />
-              Aggiorna
+              Refresh
             </button>
 
             {visits.length > 0 && !confirmClear && (
@@ -371,7 +371,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0A0E14] hover:bg-rose-500/15 text-slate-300 hover:text-rose-300 border border-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Azzera
+                Reset
               </button>
             )}
 
@@ -383,7 +383,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
                   onClick={() => void handleClearAllVisits()}
                   className="text-xs font-semibold text-rose-300 hover:text-rose-200 px-1.5 py-0.5 whitespace-nowrap"
                 >
-                  {clearing ? 'Eliminazione...' : 'Conferma azzeramento'}
+                  {clearing ? 'Deleting...' : 'Confirm reset'}
                 </button>
                 <button
                   type="button"
@@ -391,7 +391,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
                   onClick={() => setConfirmClear(false)}
                   className="text-xs text-slate-400 hover:text-white px-1.5 py-0.5"
                 >
-                  Annulla
+                  Cancel
                 </button>
               </div>
             )}
@@ -401,43 +401,43 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
         {/* 4 KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-            <div className="text-[11px] text-slate-400">Visualizzazioni Pagina</div>
+            <div className="text-[11px] text-slate-400">Page Views</div>
             <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
               <span className="text-2xl font-bold text-white">{summary.totalViews}</span>
               <span className="text-[11px] text-slate-500">
-                {summary.guestViews} ospiti · {summary.signedInViews} Google
+                {summary.guestViews} guest · {summary.signedInViews} Google
               </span>
             </div>
           </div>
 
           <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-            <div className="text-[11px] text-slate-400">Sessioni Uniche</div>
+            <div className="text-[11px] text-slate-400">Unique Sessions</div>
             <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
               <span className="text-2xl font-bold text-sky-400">{summary.uniqueSessions}</span>
               <span className="text-[11px] text-slate-500">
                 {summary.uniqueSessions > 0
-                  ? `${(summary.totalViews / summary.uniqueSessions).toFixed(1)} pag/sess`
+                  ? `${(summary.totalViews / summary.uniqueSessions).toFixed(1)} pg/sess`
                   : '—'}
               </span>
             </div>
           </div>
 
           <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-            <div className="text-[11px] text-slate-400">Visite Oggi (CET)</div>
+            <div className="text-[11px] text-slate-400">Visits Today (ET)</div>
             <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
               <span className="text-2xl font-bold text-emerald-400">{summary.todayViews}</span>
               <span className="text-[11px] text-slate-500">
-                {summary.todaySessions} sessioni
+                {summary.todaySessions} sessions
               </span>
             </div>
           </div>
 
           <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-            <div className="text-[11px] text-slate-400">Schede Giocatore Aperte</div>
+            <div className="text-[11px] text-slate-400">Player Dossiers Opened</div>
             <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
               <span className="text-2xl font-bold text-orange-400">{summary.dossierViews}</span>
               <span className="text-[11px] text-slate-500">
-                {summary.dossierPct.toFixed(0)}% del traffico
+                {summary.dossierPct.toFixed(0)}% of traffic
               </span>
             </div>
           </div>
@@ -448,19 +448,19 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
       <div className="bg-[#121822] border border-white/8 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-white">Andamento Giornaliero (CET)</h2>
+            <h2 className="text-sm font-semibold text-white">Daily Trend (ET)</h2>
             <p className="text-xs text-slate-400">
               {hoveredTimeline
-                ? `${formatDayShort(hoveredTimeline.dayKey)}: ${hoveredTimeline.views} visualizzazioni · ${hoveredTimeline.uniqueSessions} sessioni uniche`
-                : 'Passa su una barra per vedere il dettaglio del giorno'}
+                ? `${formatDayShort(hoveredTimeline.dayKey)}: ${hoveredTimeline.views} views · ${hoveredTimeline.uniqueSessions} unique sessions`
+                : 'Hover any bar to inspect daily details'}
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#F97316]" /> Visualizzazioni
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#F97316]" /> Page views
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-sky-400" /> Sessioni uniche
+              <span className="w-2.5 h-2.5 rounded-sm bg-sky-400" /> Unique sessions
             </span>
           </div>
         </div>
@@ -511,15 +511,15 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
         {/* Top Viewed Players */}
         <div className="lg:col-span-6 bg-[#121822] border border-white/8 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-white/8 pb-3">
-            <h2 className="text-sm font-semibold text-white">Giocatori Più Visitati</h2>
+            <h2 className="text-sm font-semibold text-white">Most Viewed Prospects</h2>
             <span className="text-xs text-slate-400 font-mono-tabular">
-              {summary.topPlayers.length} schede
+              {summary.topPlayers.length} dossiers
             </span>
           </div>
 
           {summary.topPlayers.length === 0 ? (
             <p className="text-xs text-slate-400 py-6 text-center">
-              Nessuna visita registrata sulle schede giocatore in questo periodo.
+              No player dossier visits recorded in this period.
             </p>
           ) : (
             <div className="divide-y divide-white/6">
@@ -544,7 +544,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
                     </div>
                     <div className="flex items-center gap-3 shrink-0 font-mono-tabular text-xs">
                       <span className="text-slate-400">{item.uniqueSessions} sess</span>
-                      <span className="text-white font-semibold w-12 text-right">{item.views} vis</span>
+                      <span className="text-white font-semibold w-14 text-right">{item.views} views</span>
                       <span className="text-orange-300 w-9 text-right">{pct}%</span>
                     </div>
                   </div>
@@ -558,10 +558,10 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
         <div className="lg:col-span-6 bg-[#121822] border border-white/8 rounded-xl p-5 space-y-5">
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-white border-b border-white/8 pb-3">
-              Sezioni Più Visitate
+              Most Visited Sections
             </h2>
             {summary.topRoutes.length === 0 ? (
-              <p className="text-xs text-slate-400 py-2">Nessun dato nel periodo selezionato.</p>
+              <p className="text-xs text-slate-400 py-2">No data in the selected period.</p>
             ) : (
               <div className="space-y-2">
                 {summary.topRoutes.map((r) => {
@@ -586,7 +586,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/8">
             <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-slate-300">Provenienza</h3>
+              <h3 className="text-xs font-semibold text-slate-300">Referrers</h3>
               {summary.topReferrers.length === 0 ? (
                 <p className="text-xs text-slate-500">—</p>
               ) : (
@@ -602,7 +602,7 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-slate-300">Dispositivi</h3>
+              <h3 className="text-xs font-semibold text-slate-300">Devices</h3>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Desktop</span>
@@ -625,37 +625,37 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
       {/* Latest Visits Log */}
       <div className="bg-[#121822] border border-white/8 rounded-xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-white/8 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">Ultime Visite Registrate</h2>
+          <h2 className="text-sm font-semibold text-white">Recent Visits Log</h2>
           <span className="text-xs text-slate-400 font-mono-tabular">
-            Mostrate fino a 25 recenti
+            Showing up to 25 recent
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-white/10 bg-[#0E141E] text-slate-400">
-                <th className="text-left py-2.5 px-4 font-medium">Data & Ora (CET)</th>
-                <th className="text-left py-2.5 px-3 font-medium">Pagina / Giocatore</th>
-                <th className="text-left py-2.5 px-3 font-medium">Provenienza</th>
-                <th className="text-left py-2.5 px-3 font-medium">Dispositivo</th>
-                <th className="text-right py-2.5 px-4 font-medium">Accesso</th>
+                <th className="text-left py-2.5 px-4 font-medium">Date &amp; Time (ET)</th>
+                <th className="text-left py-2.5 px-3 font-medium">Page / Player</th>
+                <th className="text-left py-2.5 px-3 font-medium">Source</th>
+                <th className="text-left py-2.5 px-3 font-medium">Device</th>
+                <th className="text-right py-2.5 px-4 font-medium">Access</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/6">
               {filteredVisits.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-slate-400">
-                    Nessuna visita registrata finora per il periodo selezionato.
+                    No visits recorded yet for the selected period.
                   </td>
                 </tr>
               ) : (
                 filteredVisits.slice(0, 25).map((v) => {
                   const timeLabel = v.createdAt
-                    ? v.createdAt.toLocaleString('it-IT', {
-                        timeZone: 'Europe/Rome',
+                    ? v.createdAt.toLocaleString('en-US', {
+                        timeZone: 'America/New_York',
+                        month: 'short',
                         day: '2-digit',
-                        month: '2-digit',
-                        hour: '2-digit',
+                        hour: 'numeric',
                         minute: '2-digit',
                       })
                     : v.dayKey;
@@ -671,11 +671,11 @@ export const TrafficStatsView: React.FC<TrafficStatsViewProps> = ({
                         {targetLabel}
                       </td>
                       <td className="py-2.5 px-3 text-slate-400">
-                        {v.referrerHost && v.referrerHost !== 'direct' ? v.referrerHost : 'Diretto'}
+                        {v.referrerHost && v.referrerHost !== 'direct' ? v.referrerHost : 'Direct'}
                       </td>
                       <td className="py-2.5 px-3 text-slate-400 capitalize">{v.device}</td>
                       <td className="py-2.5 px-4 text-right text-slate-400">
-                        {v.isSignedIn ? 'Utente Google' : 'Ospite'}
+                        {v.isSignedIn ? 'Google User' : 'Guest'}
                       </td>
                     </tr>
                   );

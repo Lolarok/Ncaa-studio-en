@@ -128,11 +128,11 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
           const zones = summarizeShotZones(mapped);
           onLiveShotsLoaded?.(player.id, mapped, zones, data.games || [], 'pbp');
           setLiveStatus(
-            `PBP Reale ESPN caricato: ${mapped.length} tiri su ${data.games?.length || data.gamesScanned} gare 2026–27 (xFG% calibrato su distanza, angolo e tipologia di conclusione).`
+            `Real ESPN PBP loaded: ${mapped.length} shots across ${data.games?.length || data.gamesScanned} 2026–27 games (xFG% calibrated by distance, angle, and shot type).`
           );
         } else {
           setLiveStatus(
-            'Coordinate PBP ESPN non ancora disponibili; xFG% calcolato sui volumi spaziali stagionali.'
+            'ESPN PBP shot coordinates not available yet; xFG% modeled from season spatial volume.'
           );
         }
       } catch {
@@ -150,14 +150,14 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
 
   async function handleManualRefreshPbp() {
     if (!player.espnId) {
-      setLiveStatus('ID ESPN non collegato per questo giocatore; xFG% calcolato sui volumi spaziali di zona.');
+      setLiveStatus('No ESPN ID linked for this player; xFG% modeled from zone shot volume.');
       return;
     }
     setLoadingLive(true);
     setLiveStatus(null);
     try {
       const res = await fetch(`/api/espn/player/${encodeURIComponent(player.espnId)}/shots?refresh=1`);
-      if (!res.ok) throw new Error('Errore risposta ESPN');
+      if (!res.ok) throw new Error('ESPN response error');
       const data = (await res.json()) as {
         shots: Array<{
           x: number;
@@ -193,13 +193,13 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
         onLiveShotsLoaded?.(player.id, mapped, zones, data.games || [], 'pbp');
         setSelectedGameId('all');
         setLiveStatus(
-          `Aggiornati ${mapped.length} tiri PBP reali da ${data.games?.length || data.gamesScanned} gare ESPN 2026–27.`
+          `Refreshed ${mapped.length} live PBP shots from ${data.games?.length || data.gamesScanned} ESPN 2026–27 games.`
         );
       } else {
-        setLiveStatus('Nessun tiro dal campo PBP trovato su ESPN per la stagione corrente.');
+        setLiveStatus('No PBP field goal attempts found on ESPN for the current season.');
       }
     } catch {
-      setLiveStatus('Endpoint play-by-play ESPN non disponibile al momento.');
+      setLiveStatus('ESPN play-by-play endpoint temporarily unavailable.');
     } finally {
       setLoadingLive(false);
     }
@@ -269,19 +269,19 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
   const qualityTierRows = [
     {
       key: 'high' as const,
-      label: 'Alta qualità (xFG ≥ 50%)',
+      label: 'High Quality (xFG ≥ 50%)',
       barColor: 'bg-emerald-400',
       split: shotQuality.qualityTiers.high,
     },
     {
       key: 'medium' as const,
-      label: 'Media qualità (36–49%)',
+      label: 'Medium Quality (36–49%)',
       barColor: 'bg-sky-400',
       split: shotQuality.qualityTiers.medium,
     },
     {
       key: 'low' as const,
-      label: 'Difficili (xFG < 36%)',
+      label: 'Tough Looks (xFG < 36%)',
       barColor: 'bg-amber-400',
       split: shotQuality.qualityTiers.low,
     },
@@ -293,7 +293,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-display text-xl font-bold tracking-wide text-slate-100">
-              Mappa di Tiro NCAA & Expected FG% (xFG%)
+              NCAA Shot Chart &amp; Expected FG% (xFG%)
             </h3>
             <span
               className={`text-xs font-medium ${
@@ -301,10 +301,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
               }`}
             >
               {loadingLive
-                ? '· Caricamento PBP ESPN...'
+                ? '· Loading ESPN PBP...'
                 : player.shotsSource === 'pbp'
-                  ? `· PBP Reale ESPN (${player.shotGames?.length || 0} gare)`
-                  : '· Distribuzione Spaziale Stagionale'}
+                  ? `· Live ESPN PBP (${player.shotGames?.length || 0} games)`
+                  : '· Season Spatial Model'}
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1 font-mono-tabular">
@@ -312,8 +312,8 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
             {shotQuality.attempts > 0 ? `${shotQuality.expectedFgPct.toFixed(1)}%` : '—'} · Δ{' '}
             {shotQuality.attempts > 0 ? `${formatSigned(shotQuality.shotMakingDelta)}%` : '—'} ·{' '}
             {shotQuality.usesShotLevelContext
-              ? 'Modello spaziale + contesto PBP (dunk, layup, assistiti, pull-up)'
-              : 'Modello spaziale NCAA D1 per distanza e angolo'}
+              ? 'Spatial + PBP context model (dunks, layups, assisted, pull-ups)'
+              : 'NCAA D1 spatial model by distance & angle'}
           </p>
         </div>
 
@@ -325,11 +325,11 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                 setSelectedGameId(e.target.value);
                 setHoveredShotId(null);
               }}
-              aria-label="Filtra per partita"
+              aria-label="Filter by game"
               className="bg-[#0A0E14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#F97316] max-w-[235px]"
             >
               <option value="all">
-                Tutte le gare ({player.shotGames!.length} · {player.shots.length} FG)
+                All Games ({player.shotGames!.length} · {player.shots.length} FG)
               </option>
               {player.shotGames!.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -361,7 +361,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              Qualità xFG%
+              xFG% Quality
             </button>
             <button
               type="button"
@@ -372,7 +372,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                   : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              Punti Make/Miss
+              Make/Miss Plot
             </button>
           </div>
 
@@ -384,7 +384,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#192231] hover:bg-[#223047] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingLive ? 'animate-spin text-[#F97316]' : ''}`} />
-              Aggiorna PBP
+              Refresh PBP
             </button>
           )}
         </div>
@@ -393,7 +393,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
       {/* Integrated Shot Quality (Actual vs Expected) KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3">
-          <div className="text-[11px] text-slate-400">FG% Reale vs xFG% Atteso</div>
+          <div className="text-[11px] text-slate-400">Actual FG% vs Expected xFG%</div>
           <div className="mt-1 flex items-baseline justify-between gap-2 font-mono-tabular">
             <div className="flex items-baseline gap-1.5">
               <span className="text-base font-semibold text-white">
@@ -423,18 +423,18 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
             </span>
             <span className="text-[11px] text-slate-400 font-sans">
               {shotQuality.attempts === 0
-                ? 'N/D'
+                ? 'N/A'
                 : shotQuality.shotMakingDelta >= 1.5
-                  ? 'Sopra atteso'
+                  ? 'Above expected'
                   : shotQuality.shotMakingDelta <= -1.5
-                    ? 'Sotto atteso'
-                    : 'In linea'}
+                    ? 'Below expected'
+                    : 'On expectation'}
             </span>
           </div>
         </div>
 
         <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3">
-          <div className="text-[11px] text-slate-400">eFG% vs xeFG% · Punti/Tiro</div>
+          <div className="text-[11px] text-slate-400">eFG% vs xeFG% · Pts/Shot</div>
           <div className="mt-1 flex items-baseline justify-between gap-2 font-mono-tabular">
             <div className="flex items-baseline gap-1.5">
               <span className="text-base font-semibold text-white">
@@ -454,7 +454,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
         </div>
 
         <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3">
-          <div className="text-[11px] text-slate-400">Selezione Tiri (Rim + 3P)</div>
+          <div className="text-[11px] text-slate-400">Shot Selection (Rim + 3P)</div>
           <div className="mt-1 flex items-baseline justify-between gap-2 font-mono-tabular">
             <span className="text-base font-semibold text-orange-300">
               {shotQuality.attempts > 0 ? `${shotQuality.rimPlusThreeFreq.toFixed(1)}%` : '—'}
@@ -486,7 +486,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {opt === 'all' ? 'Tutti' : opt === 'made' ? 'Segnati' : 'Sbagliati'}
+                {opt === 'all' ? 'All' : opt === 'made' ? 'Made' : 'Missed'}
               </button>
             ))}
           </div>
@@ -503,7 +503,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {opt === 'all' ? '2PT + 3PT' : opt === '2pt' ? 'Solo 2PT' : 'Solo 3PT'}
+                {opt === 'all' ? '2PT + 3PT' : opt === '2pt' ? '2PT Only' : '3PT Only'}
               </button>
             ))}
           </div>
@@ -511,10 +511,10 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
           <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8">
             {(
               [
-                { id: 'all', label: 'Tutte xFG' },
-                { id: 'high', label: 'Alta ≥50%' },
-                { id: 'medium', label: 'Media' },
-                { id: 'low', label: 'Difficili <36%' },
+                { id: 'all', label: 'All xFG' },
+                { id: 'high', label: 'High ≥50%' },
+                { id: 'medium', label: 'Medium' },
+                { id: 'low', label: 'Tough <36%' },
               ] as Array<{ id: QualityFilter; label: string }>
             ).map((opt) => (
               <button
@@ -533,12 +533,12 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
           </div>
 
           <div className="ml-auto flex items-center gap-3 text-slate-400 font-mono-tabular">
-            <span>{filteredEvaluatedShots.length} tiri</span>
+            <span>{filteredEvaluatedShots.length} shots</span>
             <span className="inline-flex items-center gap-1.5 font-sans">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" /> Segnato
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" /> Made
             </span>
             <span className="inline-flex items-center gap-1.5 font-sans">
-              <span className="text-rose-400 font-bold leading-none">×</span> Sbagliato
+              <span className="text-rose-400 font-bold leading-none">×</span> Missed
             </span>
           </div>
         </div>
@@ -552,7 +552,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
               viewBox="0 0 500 385"
               className="w-full h-auto block select-none"
               role="img"
-              aria-label={`Mappa di tiro e xFG% di ${player.name}`}
+              aria-label={`Shot chart and xFG% for ${player.name}`}
             >
               {/* Court Parquet Base */}
               <rect x="0" y="0" width="500" height="385" fill="#0E141E" />
@@ -734,7 +734,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                     const cy = sy(shot.y);
                     const isHovered = hoveredShotId === shot.id;
                     const tooltip = [
-                      shot.made ? 'Segnato' : 'Sbagliato',
+                      shot.made ? 'Made' : 'Missed',
                       shot.isThree ? '3PT' : '2PT',
                       `xFG ${quality.expectedFgPct.toFixed(1)}%`,
                       `${quality.distanceFt.toFixed(1)} ft`,
@@ -819,7 +819,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                     hoveredShotEntry.shot.made ? 'text-emerald-400' : 'text-rose-400'
                   }`}
                 >
-                  {hoveredShotEntry.shot.made ? 'Segnato' : 'Sbagliato'}
+                  {hoveredShotEntry.shot.made ? 'Made' : 'Missed'}
                 </span>
                 <span className="text-slate-500">·</span>
                 <span className="font-sans text-white">
@@ -858,35 +858,35 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
               </div>
             ) : mode === 'xfg' ? (
               <div className="flex flex-wrap items-center gap-3.5 text-slate-400">
-                <span>Mappa qualità attesa (xFG%)</span>
+                <span>Expected Shot Quality (xFG%)</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/60" /> Alta ≥54%
+                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/60" /> High ≥54%
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-sky-400/50" /> Buona 41–53%
+                  <span className="w-2.5 h-2.5 rounded-sm bg-sky-400/50" /> Good 41–53%
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/45" /> Media 36–40%
+                  <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/45" /> Avg 36–40%
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-rose-500/50" /> Bassa &lt;36%
+                  <span className="w-2.5 h-2.5 rounded-sm bg-rose-500/50" /> Tough &lt;36%
                 </span>
               </div>
             ) : mode === 'scatter' ? (
               <div className="text-slate-400">
-                Passa su un singolo tiro per leggere distanza, contesto tattico e probabilità attesa xFG%
+                Hover any shot to inspect distance, play-by-play context, and expected xFG%
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-3.5 text-slate-400">
-                <span>Colore zona: FG% reale vs xFG% atteso</span>
+                <span>Zone shading: Actual FG% vs Expected xFG%</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/60" /> Sopra atteso
+                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/60" /> Above expected
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/45" /> In linea
+                  <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/45" /> On expectation
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-rose-500/55" /> Sotto atteso
+                  <span className="w-2.5 h-2.5 rounded-sm bg-rose-500/55" /> Below expected
                 </span>
               </div>
             )}
@@ -899,7 +899,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-white/10 text-slate-400">
-                  <th className="text-left py-2 pr-2 font-medium">Zona</th>
+                  <th className="text-left py-2 pr-2 font-medium">Zone</th>
                   <th className="text-right py-2 px-1.5 font-medium">FGM/A</th>
                   <th className="text-right py-2 px-1.5 font-medium">FG%</th>
                   <th className="text-right py-2 px-1.5 font-medium text-sky-300">xFG%</th>
@@ -946,7 +946,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
               </tbody>
               <tfoot className="border-t border-white/15 font-mono-tabular text-xs">
                 <tr className="text-slate-300">
-                  <td className="py-2 pr-2 font-sans font-medium text-slate-300">Totale 2PT</td>
+                  <td className="py-2 pr-2 font-sans font-medium text-slate-300">Total 2PT</td>
                   <td className="py-2 px-1.5 text-right">
                     {shotQuality.twoPt.makes}/{shotQuality.twoPt.attempts}
                   </td>
@@ -969,7 +969,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                   </td>
                 </tr>
                 <tr className="text-slate-300 border-t border-white/6">
-                  <td className="py-2 pr-2 font-sans font-medium text-slate-300">Totale 3PT</td>
+                  <td className="py-2 pr-2 font-sans font-medium text-slate-300">Total 3PT</td>
                   <td className="py-2 px-1.5 text-right">
                     {shotQuality.threePt.makes}/{shotQuality.threePt.attempts}
                   </td>
@@ -992,7 +992,7 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
                   </td>
                 </tr>
                 <tr className="bg-white/4 text-white font-semibold border-t border-white/12">
-                  <td className="py-2.5 pr-2 font-sans">Totale Campo</td>
+                  <td className="py-2.5 pr-2 font-sans">Total Field Goals</td>
                   <td className="py-2.5 px-1.5 text-right">
                     {shotQuality.makes}/{shotQuality.attempts}
                   </td>
@@ -1022,9 +1022,9 @@ export const ShotChart: React.FC<ShotChartProps> = ({ player, onLiveShotsLoaded 
           <div className="border-t border-white/8 pt-4 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-slate-200">
-                Rendimento per Qualità della Conclusione
+                Efficiency by Shot Quality Tier
               </span>
-              <span className="text-[11px] text-slate-400">FG% reale vs xFG% atteso</span>
+              <span className="text-[11px] text-slate-400">Actual FG% vs Expected xFG%</span>
             </div>
 
             <div className="space-y-2.5">

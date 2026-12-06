@@ -49,7 +49,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
     e.preventDefault();
     const q = queryText.trim();
     if (q.length < 2) {
-      setErrorMsg('Inserisci almeno 2 caratteri (nome giocatore o college NCAA).');
+      setErrorMsg('Please enter at least 2 characters (player name or NCAA college).');
       return;
     }
 
@@ -58,7 +58,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
     setMetaInfo(null);
     try {
       const res = await fetch(`/api/ncaa/search?q=${encodeURIComponent(q)}`);
-      if (!res.ok) throw new Error('Errore risposta API NCAA');
+      if (!res.ok) throw new Error('NCAA API response error');
       const data = (await res.json()) as {
         results: ApiSearchCandidate[];
         seasonYear?: number;
@@ -66,10 +66,10 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
       };
       setResults(data.results || []);
       setMetaInfo(
-        `${data.results?.length || 0} risultati trovati (ESPN Public NCAA API ${data.seasonYear || 2027} · Division I Live)`
+        `${data.results?.length || 0} results found (ESPN Public NCAA API ${data.seasonYear || 2027} · Division I Live)`
       );
     } catch {
-      setErrorMsg('Impossibile contattare le API gratuite NCAA al momento. Riprova tra qualche secondo.');
+      setErrorMsg('Unable to reach public NCAA APIs right now. Please try again in a few seconds.');
     } finally {
       setSearching(false);
     }
@@ -86,13 +86,22 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
       (p) => p.id === playerId || p.name.toLowerCase() === candidate.name.toLowerCase()
     );
     if (alreadyExists) {
-      onNotify(`${candidate.name} è già presente nella watchlist.`);
+      onNotify(`${candidate.name} is already on the watchlist.`);
       return;
     }
 
     setAddingId(playerId);
     const s = candidate.stats || {};
     const path = `custom_players/${playerId}`;
+    const country = (
+      candidate.country && candidate.country.trim().length >= 2
+        ? candidate.country
+        : targetGroup === 'international'
+          ? 'International'
+          : 'USA'
+    )
+      .trim()
+      .slice(0, 60);
 
     try {
       await setDoc(doc(db, 'custom_players', playerId), {
@@ -104,6 +113,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
         position: candidate.position,
         classYear: candidate.classYear,
         group: targetGroup,
+        country,
         height: (candidate.height || '6-5').slice(0, 20),
         weight: clamp(candidate.weight || 205, 120, 360),
         gp: clamp(s.gp ?? 6, 0, 50),
@@ -135,7 +145,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
         visibility: 'public',
         createdAt: serverTimestamp(),
       });
-      onNotify(`${candidate.name} (${candidate.team}) aggiunto alla watchlist condivisa!`);
+      onNotify(`${candidate.name} (${candidate.team}) added to the shared watchlist!`);
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, path);
     } finally {
@@ -147,7 +157,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
     const path = `custom_players/${playerId}`;
     try {
       await deleteDoc(doc(db, 'custom_players', playerId));
-      onNotify(`${name} rimosso dai giocatori aggiunti.`);
+      onNotify(`${name} removed from imported players.`);
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, path);
     }
@@ -158,10 +168,10 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
       <div className="bg-[#121822] border border-white/8 rounded-xl p-5 space-y-4">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-wide text-white">
-            Ricerca API Gratuite NCAA (ESPN Live 2026–27)
+            NCAA Live API Search (ESPN 2026–27)
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Cerca qualsiasi giocatore di Division I per importare statistiche live 2026–27 e aggiungerlo alla watchlist condivisa su Firestore
+            Search any NCAA Division I player to import live 2026–27 stats and add them to the shared Firestore watchlist
           </p>
         </div>
 
@@ -172,7 +182,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
               type="text"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
-              placeholder="Cerca per nome giocatore NCAA D1 (es. Oberti, Suigo, Sarr, Arenas...)"
+              placeholder="Search NCAA D1 player or school (e.g., Sarr, Dybantsa, Boozer, Oberti...)"
               className="w-full bg-[#0A0E14] border border-white/10 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
             />
           </div>
@@ -182,9 +192,9 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
             onChange={(e) => setTargetGroup(e.target.value as PlayerGroup)}
             className="bg-[#0A0E14] border border-white/10 rounded-lg px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-[#F97316]"
           >
-            <option value="italian">Etichetta: Italiano NCAA</option>
-            <option value="draft2027">Etichetta: Prospetto Draft 2027</option>
-            <option value="custom">Etichetta: Watchlist Custom</option>
+            <option value="international">Tag: NCAA D1 International</option>
+            <option value="draft2027">Tag: 2027 Draft Prospect</option>
+            <option value="custom">Tag: Custom Watchlist</option>
           </select>
 
           <button
@@ -193,7 +203,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
           >
             <Search className="w-3.5 h-3.5" />
-            {searching ? 'Ricerca live...' : 'Cerca D1'}
+            {searching ? 'Searching live...' : 'Search D1'}
           </button>
         </form>
 
@@ -205,7 +215,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
       {results.length > 0 && (
         <div className="bg-[#121822] border border-white/8 rounded-xl overflow-hidden">
           <div className="px-5 py-3 border-b border-white/8 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">Risultati API Live</h2>
+            <h2 className="text-sm font-semibold text-white">Live API Results</h2>
             {!user && (
               <button
                 type="button"
@@ -213,7 +223,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs text-orange-400 hover:text-orange-300"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                Accedi con Google per importare
+                Sign in with Google to import
               </button>
             )}
           </div>
@@ -221,13 +231,13 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-white/10 bg-[#0E141E] text-slate-400">
-                  <th className="text-left py-2.5 px-4 font-medium">Giocatore</th>
+                  <th className="text-left py-2.5 px-4 font-medium">Player</th>
                   <th className="text-left py-2.5 px-3 font-medium">College · Conf</th>
-                  <th className="text-left py-2.5 px-3 font-medium">Fonte API</th>
+                  <th className="text-left py-2.5 px-3 font-medium">API Source</th>
                   <th className="text-right py-2.5 px-3 font-medium">PTS</th>
                   <th className="text-right py-2.5 px-3 font-medium">TS%</th>
                   <th className="text-right py-2.5 px-3 font-medium">BPM</th>
-                  <th className="text-right py-2.5 px-4 font-medium">Azione</th>
+                  <th className="text-right py-2.5 px-4 font-medium">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/6">
@@ -239,7 +249,14 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
                   return (
                     <tr key={`${candidateId}-${idx}`} className="hover:bg-white/4">
                       <td className="py-2.5 px-4">
-                        <div className="font-semibold text-white">{cand.name}</div>
+                        <div className="font-semibold text-white">
+                          {cand.name}
+                          {cand.country && cand.country !== 'USA' && (
+                            <span className="ml-2 text-[11px] font-normal text-sky-400">
+                              {cand.country}
+                            </span>
+                          )}
+                        </div>
                         <div className="text-[11px] text-slate-400">
                           {cand.position} · {cand.classYear} · {cand.height}
                         </div>
@@ -259,7 +276,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
                       </td>
                       <td className="py-2.5 px-4 text-right">
                         {inRoster ? (
-                          <span className="text-emerald-400 font-medium">In Watchlist</span>
+                          <span className="text-emerald-400 font-medium">On Watchlist</span>
                         ) : (
                           <button
                             type="button"
@@ -268,7 +285,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
                             className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#192231] hover:bg-[#F97316] text-white border border-white/10 rounded-md transition-colors whitespace-nowrap disabled:opacity-50"
                           >
                             <Plus className="w-3.5 h-3.5" />
-                            {addingId === candidateId ? 'Salvataggio...' : 'Aggiungi'}
+                            {addingId === candidateId ? 'Saving...' : 'Add'}
                           </button>
                         )}
                       </td>
@@ -286,10 +303,10 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-white">
-              Giocatori Importati dalla Community ({customPlayers.length})
+              Community-Imported Players ({customPlayers.length})
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Sincronizzati su Firestore e integrati automaticamente nei percentili e nelle classifiche
+              Synced on Firestore and automatically included in percentiles and rankings
             </p>
           </div>
         </div>
@@ -298,7 +315,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
           <div className="bg-[#0A0E14] border border-white/8 rounded-xl p-6 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
             <UserPlus className="w-5 h-5 text-slate-500" />
             <span>
-              Nessun giocatore extra ancora aggiunto. Usa la ricerca sopra per importare qualsiasi atleta NCAA D1.
+              No custom players added yet. Use the search above to import any NCAA D1 athlete.
             </span>
           </div>
         ) : (
@@ -312,7 +329,7 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
                 >
                   <div className="text-sm font-semibold text-white">{p.name}</div>
                   <div className="text-xs text-slate-400">
-                    {p.team} · {p.conference} · {p.position} · Aggiunto da {p.addedByName || 'Scout'}
+                    {p.team} · {p.conference} · {p.position} · {p.country} · Added by {p.addedByName || 'Scout'}
                   </div>
                 </button>
                 <div className="flex items-center gap-3">
@@ -321,13 +338,13 @@ export const ApiSearchView: React.FC<ApiSearchViewProps> = ({
                     onClick={() => onSelectPlayer(p.id)}
                     className="text-xs text-slate-300 hover:text-white underline underline-offset-2"
                   >
-                    Apri Dossier
+                    Open Dossier
                   </button>
                   {user && user.uid === p.addedByUid && (
                     <button
                       type="button"
                       onClick={() => handleRemoveCustomPlayer(p.id, p.name)}
-                      title="Rimuovi giocatore"
+                      title="Remove player"
                       className="p-1.5 text-slate-500 hover:text-rose-400 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />

@@ -49,18 +49,18 @@ const TIER_CONFIG: Record<
   Array<{ key: BigBoardTierKey; label: string; sub: string; accent: string }>
 > = {
   draft2027: [
-    { key: 'tier1', label: 'Tier 1 · Lottery', sub: 'Top 1–14 NBA Draft 2027', accent: 'border-emerald-500/40 text-emerald-400' },
-    { key: 'tier2', label: 'Tier 2 · Primo Giro', sub: 'Pick 15–30 · Rotazione NBA', accent: 'border-teal-400/40 text-teal-300' },
-    { key: 'tier3', label: 'Tier 3 · Secondo Giro', sub: 'Pick 31–60 · Upside & Role', accent: 'border-orange-400/40 text-orange-300' },
-    { key: 'tier4', label: 'Tier 4 · Two-Way / Exhibit 10', sub: 'Proiezione G-League / Europa', accent: 'border-sky-400/40 text-sky-300' },
-    { key: 'tier5', label: 'Tier 5 · Monitor 2028', sub: 'Sviluppo pluriennale NCAA', accent: 'border-slate-500/40 text-slate-300' },
+    { key: 'tier1', label: 'Tier 1 · Lottery', sub: 'Top 1–14 · 2027 NBA Draft', accent: 'border-emerald-500/40 text-emerald-400' },
+    { key: 'tier2', label: 'Tier 2 · First Round', sub: 'Picks 15–30 · NBA Rotation', accent: 'border-teal-400/40 text-teal-300' },
+    { key: 'tier3', label: 'Tier 3 · Second Round', sub: 'Picks 31–60 · Upside & Role', accent: 'border-orange-400/40 text-orange-300' },
+    { key: 'tier4', label: 'Tier 4 · Two-Way / Exhibit 10', sub: 'G League / Overseas Projection', accent: 'border-sky-400/40 text-sky-300' },
+    { key: 'tier5', label: 'Tier 5 · Monitor 2028', sub: 'Multi-Year NCAA Development', accent: 'border-slate-500/40 text-slate-300' },
   ],
-  italian: [
-    { key: 'tier1', label: 'Tier 1 · Nazionale Maggiore', sub: 'Impatto immediato / Prospetti NBA', accent: 'border-emerald-500/40 text-emerald-400' },
-    { key: 'tier2', label: 'Tier 2 · Rotazione Azzurra', sub: 'Protagonisti NCAA · Pronti per raduni', accent: 'border-teal-400/40 text-teal-300' },
-    { key: 'tier3', label: 'Tier 3 · Core U20 / U22', sub: 'High-Major & Mid-Major in crescita', accent: 'border-orange-400/40 text-orange-300' },
-    { key: 'tier4', label: 'Tier 4 · Sviluppo Division I', sub: 'Rotazione NCAA da consolidare', accent: 'border-sky-400/40 text-sky-300' },
-    { key: 'tier5', label: 'Tier 5 · Monitor', sub: 'Primo anno / minutaggio limitato', accent: 'border-slate-500/40 text-slate-300' },
+  international: [
+    { key: 'tier1', label: 'Tier 1 · Lottery / Immediate Impact', sub: 'Top International NBA Draft Prospects', accent: 'border-emerald-500/40 text-emerald-400' },
+    { key: 'tier2', label: 'Tier 2 · Senior National Team Core', sub: 'High-Major Leaders · Pro Ready', accent: 'border-teal-400/40 text-teal-300' },
+    { key: 'tier3', label: 'Tier 3 · Breakout Candidates', sub: 'Rising High-Major & Mid-Major Contributors', accent: 'border-orange-400/40 text-orange-300' },
+    { key: 'tier4', label: 'Tier 4 · Division I Rotation', sub: 'Established NCAA Role Players', accent: 'border-sky-400/40 text-sky-300' },
+    { key: 'tier5', label: 'Tier 5 · Long-Term Monitor', sub: 'Freshmen & Emerging Minutes', accent: 'border-slate-500/40 text-slate-300' },
   ],
 };
 
@@ -88,15 +88,15 @@ function buildDefaultTiers(players: PlayerProfile[], boardType: BigBoardType): T
     };
   }
 
-  const italians = [...players]
-    .filter((p) => p.isItalian || p.id === 'quinn-ellis')
+  const internationals = [...players]
+    .filter((p) => p.isInternational)
     .sort((a, b) => b.pts - a.pts || b.bpm - a.bpm);
   return {
-    tier1: italians.slice(0, 5).map((p) => p.id),
-    tier2: italians.slice(5, 12).map((p) => p.id),
-    tier3: italians.slice(12, 20).map((p) => p.id),
-    tier4: italians.slice(20, 28).map((p) => p.id),
-    tier5: italians.slice(28, 36).map((p) => p.id),
+    tier1: internationals.slice(0, 8).map((p) => p.id),
+    tier2: internationals.slice(8, 18).map((p) => p.id),
+    tier3: internationals.slice(18, 30).map((p) => p.id),
+    tier4: internationals.slice(30, 44).map((p) => p.id),
+    tier5: internationals.slice(44, 60).map((p) => p.id),
   };
 }
 
@@ -113,7 +113,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
   const [loadingBoards, setLoadingBoards] = useState(true);
 
   const [tiers, setTiers] = useState<TierState>(() => buildDefaultTiers(players, 'draft2027'));
-  const [boardTitle, setBoardTitle] = useState('La Mia Big Board Draft 2027');
+  const [boardTitle, setBoardTitle] = useState('My 2027 Draft Big Board');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -143,7 +143,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
             id: d.id,
             ownerUid: String(data.ownerUid || ''),
             ownerName: String(data.ownerName || 'Scout'),
-            boardType: data.boardType === 'italian' ? 'italian' : 'draft2027',
+            boardType: data.boardType === 'international' ? 'international' : 'draft2027',
             title: String(data.title || 'Big Board'),
             tier1: sanitizeList(data.tier1),
             tier2: sanitizeList(data.tier2),
@@ -195,7 +195,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
     } else {
       setTiers(buildDefaultTiers(players, boardType));
       setBoardTitle(
-        boardType === 'draft2027' ? 'La Mia Big Board Draft 2027' : 'Il Mio Ranking Italiani NCAA'
+        boardType === 'draft2027' ? 'My 2027 Draft Big Board' : 'My NCAA Internationals Board'
       );
       setHasUnsavedChanges(false);
     }
@@ -214,8 +214,8 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
     return players
       .filter((p) => !assignedIds.has(p.id))
       .filter((p) => {
-        if (!q) return boardType === 'italian' ? p.isItalian : true;
-        return `${p.name} ${p.team} ${p.conference} ${p.position}`.toLowerCase().includes(q);
+        if (!q) return boardType === 'international' ? p.isInternational : true;
+        return `${p.name} ${p.team} ${p.conference} ${p.country} ${p.position}`.toLowerCase().includes(q);
       })
       .slice(0, 12);
   }, [players, assignedIds, addSearch, boardType]);
@@ -235,7 +235,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
     if (fromTier === toTier) return;
     setTiers((prev) => {
       if (prev[toTier].length >= 25) {
-        onNotify('Ogni tier può contenere al massimo 25 giocatori.');
+        onNotify('Each tier can hold a maximum of 25 players.');
         return prev;
       }
       return {
@@ -257,7 +257,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
 
   function addPlayerToTier(playerId: string, targetTier: BigBoardTierKey) {
     if (tiers[targetTier].length >= 25) {
-      onNotify('Limite di 25 giocatori raggiunto per questo tier.');
+      onNotify('25-player limit reached for this tier.');
       return;
     }
     setTiers((prev) => ({
@@ -270,7 +270,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
   function handleResetDefault() {
     setTiers(buildDefaultTiers(players, boardType));
     setHasUnsavedChanges(true);
-    onNotify('Board ripristinata all’ordine predefinito (ricorda di salvare).');
+    onNotify('Board reset to default order (remember to save).');
   }
 
   async function handleSaveBoard() {
@@ -280,7 +280,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
     }
     const cleanTitle = boardTitle.trim().slice(0, 100);
     if (cleanTitle.length < 2) {
-      onNotify('Inserisci un titolo di almeno 2 caratteri per la Big Board.');
+      onNotify('Please enter a title of at least 2 characters for the Big Board.');
       return;
     }
 
@@ -324,7 +324,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
         });
       }
       setHasUnsavedChanges(false);
-      onNotify('Big Board salvata e pubblicata nel Consenso Community!');
+      onNotify('Big Board saved and published to Community Consensus!');
     } catch (err) {
       handleFirestoreError(err, mySavedBoard ? OperationType.UPDATE : OperationType.CREATE, path);
     } finally {
@@ -334,7 +334,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
 
   function handleExportBoardCsv() {
     const cfg = TIER_CONFIG[boardType];
-    const rows: string[] = ['Rank,Tier,Giocatore,College,Ruolo,PTS,REB,AST,TS%,BPM'];
+    const rows: string[] = ['Rank,Tier,Player,College,Country,Pos,PTS,REB,AST,TS%,BPM'];
     let rank = 1;
     for (const t of cfg) {
       for (const id of tiers[t.key]) {
@@ -346,6 +346,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
             `"${t.label}"`,
             `"${p.name}"`,
             `"${p.team}"`,
+            `"${p.country}"`,
             p.position,
             p.pts.toFixed(1),
             p.reb.toFixed(1),
@@ -418,10 +419,10 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-wide text-white">
-              Big Board & Tier List
+              Big Board &amp; Tier List
             </h1>
             <p className="text-xs text-slate-400 mt-1">
-              Costruisci la tua board personale con drag & drop, salvala su Firestore e confrontala con il consenso della community
+              Build your personal board with drag &amp; drop, save to Firestore, and compare against community consensus
             </p>
           </div>
 
@@ -434,16 +435,16 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                   boardType === 'draft2027' ? 'bg-[#F97316] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Draft 2027
+                2027 Draft
               </button>
               <button
                 type="button"
-                onClick={() => setBoardType('italian')}
+                onClick={() => setBoardType('international')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  boardType === 'italian' ? 'bg-[#F97316] text-white' : 'text-slate-400 hover:text-white'
+                  boardType === 'international' ? 'bg-[#F97316] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Ranking Italiani
+                Internationals Ranking
               </button>
             </div>
 
@@ -455,7 +456,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                   viewMode === 'mine' ? 'bg-[#192231] text-white' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                La Mia Board
+                My Board
               </button>
               <button
                 type="button"
@@ -465,7 +466,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                Consenso ({boardsForType.length})
+                Consensus ({boardsForType.length})
               </button>
             </div>
           </div>
@@ -491,7 +492,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#0A0E14] hover:bg-[#192231] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
-                Esporta CSV
+                Export CSV
               </button>
 
               <button
@@ -512,12 +513,12 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving
-                    ? 'Salvataggio...'
+                    ? 'Saving...'
                     : hasUnsavedChanges
-                      ? 'Salva Board su Cloud'
+                      ? 'Save Board to Cloud'
                       : mySavedBoard
-                        ? 'Salvata su Cloud'
-                        : 'Pubblica su Cloud'}
+                        ? 'Saved to Cloud'
+                        : 'Publish to Cloud'}
                 </button>
               ) : (
                 <button
@@ -526,7 +527,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg transition-colors whitespace-nowrap"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  Accedi Google per salvare
+                  Sign in with Google to save
                 </button>
               )}
             </div>
@@ -569,7 +570,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
 
                   {ids.length === 0 ? (
                     <div className="py-5 text-center text-xs text-slate-500 border border-dashed border-white/10 rounded-lg">
-                      Trascina qui un giocatore o aggiungilo dal pannello laterale
+                      Drag a player here or add one from the side panel
                     </div>
                   ) : (
                     <div className="space-y-1.5">
@@ -596,6 +597,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                 <div className="text-sm font-semibold text-white truncate">{p.name}</div>
                                 <div className="text-[11px] text-slate-400 truncate">
                                   {p.team} · {p.position} · {p.classYear} · {p.height}
+                                  {p.isInternational ? ` · ${p.country}` : ''}
                                 </div>
                               </button>
                             </div>
@@ -614,7 +616,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                   type="button"
                                   onClick={() => moveWithinTier(tierMeta.key, idx, -1)}
                                   disabled={idx === 0}
-                                  title="Sposta su nel tier"
+                                  title="Move up in tier"
                                   className="p-1 text-slate-400 hover:text-white disabled:opacity-25"
                                 >
                                   <ChevronUp className="w-4 h-4" />
@@ -623,7 +625,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                   type="button"
                                   onClick={() => moveWithinTier(tierMeta.key, idx, 1)}
                                   disabled={idx === ids.length - 1}
-                                  title="Sposta giù nel tier"
+                                  title="Move down in tier"
                                   className="p-1 text-slate-400 hover:text-white disabled:opacity-25"
                                 >
                                   <ChevronDown className="w-4 h-4" />
@@ -632,7 +634,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => moveAcrossTier(pid, tierMeta.key, TIER_KEYS[tierIdx - 1])}
-                                    title="Promuovi al tier superiore"
+                                    title="Promote to higher tier"
                                     className="p-1 text-emerald-400/80 hover:text-emerald-300"
                                   >
                                     <ArrowUp className="w-3.5 h-3.5" />
@@ -642,7 +644,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => moveAcrossTier(pid, tierMeta.key, TIER_KEYS[tierIdx + 1])}
-                                    title="Sposta al tier inferiore"
+                                    title="Move to lower tier"
                                     className="p-1 text-amber-400/80 hover:text-amber-300"
                                   >
                                     <ArrowDown className="w-3.5 h-3.5" />
@@ -651,7 +653,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => removeFromTier(tierMeta.key, pid)}
-                                  title="Rimuovi dalla board"
+                                  title="Remove from board"
                                   className="p-1 text-slate-500 hover:text-rose-400"
                                 >
                                   <X className="w-3.5 h-3.5" />
@@ -671,9 +673,9 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
           {/* Right Add-Player Drawer */}
           <aside className="xl:col-span-4 bg-[#121822] border border-white/8 rounded-xl p-4 space-y-4 xl:sticky xl:top-20">
             <div>
-              <h3 className="text-sm font-semibold text-white">Aggiungi alla Board</h3>
+              <h3 className="text-sm font-semibold text-white">Add to Board</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Inserisci altri giocatori dalla watchlist ({assignedIds.size} già in board)
+                Add more prospects from the watchlist ({assignedIds.size} already on board)
               </p>
             </div>
 
@@ -684,7 +686,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                   type="text"
                   value={addSearch}
                   onChange={(e) => setAddSearch(e.target.value)}
-                  placeholder="Cerca nome o college..."
+                  placeholder="Search name, college, or country..."
                   className="w-full bg-[#0A0E14] border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F97316]"
                 />
               </div>
@@ -696,7 +698,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
               >
                 {activeTiersConfig.map((t) => (
                   <option key={t.key} value={t.key}>
-                    Destinazione: {t.label}
+                    Destination: {t.label}
                   </option>
                 ))}
               </select>
@@ -705,7 +707,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
             <div className="divide-y divide-white/6 max-h-[460px] overflow-y-auto">
               {availableToAdd.length === 0 ? (
                 <p className="py-6 text-center text-xs text-slate-500">
-                  Nessun altro giocatore corrispondente alla ricerca.
+                  No additional players match your search.
                 </p>
               ) : (
                 availableToAdd.map((p) => (
@@ -713,7 +715,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-white truncate">{p.name}</div>
                       <div className="text-[11px] text-slate-400 truncate">
-                        {p.team} · {p.pts.toFixed(1)} PTS · {formatSigned(p.bpm)} BPM
+                        {p.team} · {p.country} · {p.pts.toFixed(1)} PTS · {formatSigned(p.bpm)} BPM
                       </div>
                     </div>
                     <button
@@ -722,7 +724,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#192231] hover:bg-[#F97316] text-white rounded-md transition-colors shrink-0"
                     >
                       <Plus className="w-3 h-3" />
-                      Aggiungi
+                      Add
                     </button>
                   </div>
                 ))
@@ -740,34 +742,34 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
           ) : boardsForType.length === 0 ? (
             <div className="bg-[#121822] border border-white/8 rounded-xl p-10 text-center space-y-3">
               <p className="text-sm text-slate-200 font-medium">
-                Nessuna Big Board pubblicata ancora per questa categoria.
+                No Big Boards published yet for this category.
               </p>
               <p className="text-xs text-slate-400">
-                Passa su &ldquo;La Mia Board&rdquo;, personalizza i tuoi tier e salva su cloud per inaugurare il Consenso Community.
+                Switch to &ldquo;My Board&rdquo;, customize your tiers, and save to the cloud to launch the Community Consensus.
               </p>
               <button
                 type="button"
                 onClick={() => setViewMode('mine')}
                 className="px-4 py-2 text-xs font-semibold bg-[#F97316] hover:bg-[#EA580C] text-white rounded-lg"
               >
-                Crea la prima Big Board
+                Create the first Big Board
               </button>
             </div>
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 bg-[#121822] border border-white/8 rounded-xl p-4">
                 <div className="text-xs text-slate-300">
-                  Calcolato su <strong className="text-white">{boardsForType.length}</strong> board pubblicate su Firestore
+                  Calculated across <strong className="text-white">{boardsForType.length}</strong> published boards on Firestore
                 </div>
                 <select
                   value={inspectBoardId}
                   onChange={(e) => setInspectBoardId(e.target.value)}
                   className="bg-[#0A0E14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#F97316]"
                 >
-                  <option value="consensus">Vista: Consenso Aggregato Community</option>
+                  <option value="consensus">View: Aggregated Community Consensus</option>
                   {boardsForType.map((b) => (
                     <option key={b.id} value={b.id}>
-                      Board di {b.ownerName} — {b.title}
+                      {b.ownerName}&apos;s Board — {b.title}
                     </option>
                   ))}
                 </select>
@@ -797,7 +799,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                                   <span className="font-mono-tabular text-slate-500 w-5">{idx + 1}.</span>
                                   <span className="font-semibold text-white">{p.name}</span>
                                   <span className="text-slate-400">
-                                    {p.team} · {p.position}
+                                    {p.team} · {p.position} · {p.country}
                                   </span>
                                 </button>
                                 <span className="font-mono-tabular text-slate-300">
@@ -818,9 +820,9 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                       <thead>
                         <tr className="border-b border-white/10 bg-[#0E141E] text-slate-400">
                           <th className="text-left py-3 px-4 font-medium">Rank</th>
-                          <th className="text-left py-3 px-3 font-medium">Giocatore</th>
-                          <th className="text-right py-3 px-3 font-medium">Tier Medio</th>
-                          <th className="text-right py-3 px-3 font-medium">Presenza</th>
+                          <th className="text-left py-3 px-3 font-medium">Player</th>
+                          <th className="text-right py-3 px-3 font-medium">Avg Tier</th>
+                          <th className="text-right py-3 px-3 font-medium">Presence</th>
                           <th className="text-right py-3 px-3 font-medium">Score</th>
                           <th className="text-right py-3 px-3 font-medium">PTS</th>
                           <th className="text-right py-3 px-4 font-medium">BPM</th>
@@ -839,7 +841,7 @@ export const BigBoardView: React.FC<BigBoardViewProps> = ({
                               <td className="py-2.5 px-3 font-sans">
                                 <div className="font-semibold text-white">{p.name}</div>
                                 <div className="text-[11px] text-slate-400">
-                                  {p.team} · {p.conference} · {p.position}
+                                  {p.team} · {p.conference} · {p.position} · {p.country}
                                 </div>
                               </td>
                               <td className="py-2.5 px-3 text-right text-slate-200">

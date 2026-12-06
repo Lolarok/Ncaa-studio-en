@@ -7,6 +7,22 @@ interface OnOffPanelProps {
   percentiles?: PlayerPercentiles;
 }
 
+function formatOrdinal(n: number): string {
+  const v = Math.round(n);
+  const mod100 = v % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${v}th`;
+  switch (v % 10) {
+    case 1:
+      return `${v}st`;
+    case 2:
+      return `${v}nd`;
+    case 3:
+      return `${v}rd`;
+    default:
+      return `${v}th`;
+  }
+}
+
 export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) => {
   const { onOff } = player;
   const offSwing = Number((onOff.onOrtg - onOff.offOrtg).toFixed(1));
@@ -36,7 +52,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
       unit: '',
     },
     {
-      label: 'Net Rating di Squadra',
+      label: 'Team Net Rating',
       onVal: formatSigned(onOff.onNet),
       offVal: formatSigned(onOff.offNet),
       diff: onOff.netDiff,
@@ -44,7 +60,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
       unit: '',
     },
     {
-      label: 'eFG% Concessa agli Avversari',
+      label: 'Opponent eFG% Allowed',
       onVal: `${onOff.onEfgOpp.toFixed(1)}%`,
       offVal: `${onOff.offEfgOpp.toFixed(1)}%`,
       diff: efgOppSwing,
@@ -52,7 +68,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
       unit: '%',
     },
     {
-      label: 'Rimbalzi Offensivi Squadra (OREB%)',
+      label: 'Team Offensive Rebound Rate (OREB%)',
       onVal: `${onOff.onOrebPct.toFixed(1)}%`,
       offVal: `${onOff.offOrebPct.toFixed(1)}%`,
       diff: orebSwing,
@@ -60,7 +76,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
       unit: '%',
     },
     {
-      label: 'Ritmo (Possessi / 40 min)',
+      label: 'Pace (Possessions / 40 min)',
       onVal: onOff.onPace.toFixed(1),
       offVal: onOff.offPace.toFixed(1),
       diff: paceSwing,
@@ -71,20 +87,20 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
 
   const summaryText =
     onOff.netDiff >= 6
-      ? `Impatto netto di fascia élite (${formatSigned(onOff.netDiff)} su 100 possessi): la squadra migliora sensibilmente sia la fluidità offensiva sia la tenuta difensiva con ${player.name} sul parquet.`
+      ? `Elite net impact (${formatSigned(onOff.netDiff)} per 100 possessions): ${player.team} significantly improves both offensive flow and defensive resistance with ${player.name} on the floor.`
       : onOff.netDiff >= 2
-        ? `Contributo positivo costante (${formatSigned(onOff.netDiff)} Net On/Off): i quintetti con ${player.name} mantengono un margine superiore rispetto alle rotazioni dalla panchina.`
-        : `Impatto On/Off equilibrato (${formatSigned(onOff.netDiff)}): profilo ancora in fase di consolidamento nei quintetti ad alta intensità.`;
+        ? `Consistent positive impact (${formatSigned(onOff.netDiff)} Net On/Off): lineups featuring ${player.name} comfortably outperform bench units.`
+        : `Balanced On/Off profile (${formatSigned(onOff.netDiff)}): role still stabilizing in high-leverage lineups.`;
 
   return (
     <div className="bg-[#121822] border border-white/8 rounded-xl p-5 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/8 pb-4">
         <div>
           <h3 className="font-display text-xl font-bold tracking-wide text-slate-100">
-            Impatto On / Off Court
+            On / Off Court Impact
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Rendimento di {player.team} su 100 possessi con il giocatore in campo vs in panchina
+            {player.team} performance per 100 possessions with {player.name} on court vs off court
           </p>
         </div>
 
@@ -103,7 +119,8 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
           <div className="text-right">
             <div className="text-xs font-sans text-slate-400">Percentile</div>
             <div className={`text-base font-semibold ${netTier.text}`}>
-              {netPct}° <span className="text-xs font-sans font-normal text-slate-400">· {netTier.tierLabel}</span>
+              {formatOrdinal(netPct)}{' '}
+              <span className="text-xs font-sans font-normal text-slate-400">· {netTier.tierLabel}</span>
             </div>
           </div>
         </div>
@@ -112,7 +129,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
       {/* 3-Column Headline Splits */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-          <div className="text-xs text-slate-400">In Campo (On Court)</div>
+          <div className="text-xs text-slate-400">On Court</div>
           <div className="mt-1.5 flex items-baseline justify-between font-mono-tabular">
             <span className="text-lg font-semibold text-white">{formatSigned(onOff.onNet)}</span>
             <span className="text-xs text-slate-400">
@@ -122,7 +139,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
         </div>
 
         <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-          <div className="text-xs text-slate-400">In Panchina (Off Court)</div>
+          <div className="text-xs text-slate-400">Off Court</div>
           <div className="mt-1.5 flex items-baseline justify-between font-mono-tabular">
             <span className="text-lg font-semibold text-slate-300">{formatSigned(onOff.offNet)}</span>
             <span className="text-xs text-slate-400">
@@ -132,7 +149,7 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
         </div>
 
         <div className="bg-[#0A0E14] border border-white/8 rounded-lg p-3.5">
-          <div className="text-xs text-slate-400">Differenziale Off / Def</div>
+          <div className="text-xs text-slate-400">Off / Def Differential</div>
           <div className="mt-1.5 flex items-baseline justify-between font-mono-tabular text-sm">
             <span className={offSwing >= 0 ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}>
               Off {formatSigned(offSwing)}
@@ -149,11 +166,11 @@ export const OnOffPanel: React.FC<OnOffPanelProps> = ({ player, percentiles }) =
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-white/10 text-slate-400">
-              <th className="text-left py-2 pr-3 font-medium">Metrica di Squadra</th>
+              <th className="text-left py-2 pr-3 font-medium">Team Metric</th>
               <th className="text-right py-2 px-3 font-medium">On Court</th>
               <th className="text-right py-2 px-3 font-medium">Off Court</th>
               <th className="text-right py-2 px-3 font-medium">Diff (On - Off)</th>
-              <th className="text-left py-2 pl-3 font-medium w-40 hidden sm:table-cell">Swing Visivo</th>
+              <th className="text-left py-2 pl-3 font-medium w-40 hidden sm:table-cell">Visual Swing</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/6 font-mono-tabular">

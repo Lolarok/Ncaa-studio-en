@@ -1,6 +1,6 @@
 {
   "name": "HoopScope NCAA",
-  "description": "Piattaforma di scouting e analytics avanzate NCAA Division I per giocatori italiani e prospetti NBA Draft 2027 con leaderboard percentili, split On/Off, mappe di tiro e sala video collaborativa.",
+  "description": "Advanced NCAA Division I scouting and analytics platform for active international prospects and ESPN Top 100 2027 NBA Draft prospects featuring percentile leaderboards, On/Off splits, xFG% shot charts, and collaborative film rooms.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

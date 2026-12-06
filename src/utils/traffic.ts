@@ -29,9 +29,9 @@ export function isAdminUser(user: User | null): boolean {
   return user.email.trim().toLowerCase() === ADMIN_EMAIL;
 }
 
-export function getRomeDayKey(date = new Date()): string {
+export function getEasternDayKey(date = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Rome',
+    timeZone: 'America/New_York',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -119,7 +119,7 @@ export async function recordSiteVisit(input: {
 
   if (wasPathSeenThisSession(cleanPath)) return;
 
-  const dayKey = getRomeDayKey();
+  const dayKey = getEasternDayKey();
   if (!/^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(dayKey)) return;
 
   const sessionId = getOrCreateSessionId();

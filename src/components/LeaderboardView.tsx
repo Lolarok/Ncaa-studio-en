@@ -48,15 +48,15 @@ const METRICS: MetricDef[] = [
   {
     key: 'bpm',
     label: 'BPM',
-    description: 'Box Plus/Minus complessivo su 100 possessi',
+    description: 'Overall Box Plus/Minus per 100 possessions',
     getValue: (p) => p.bpm,
     format: (v) => formatSigned(v),
     pctKey: 'bpm',
   },
   {
     key: 'netDiff',
-    label: 'Net On/Off',
-    description: 'Differenziale Net Rating squadra in campo vs panchina',
+    label: 'On/Off Net',
+    description: 'Team Net Rating differential on-court vs off-court',
     getValue: (p) => p.onOff.netDiff,
     format: (v) => formatSigned(v),
     pctKey: 'netDiff',
@@ -64,7 +64,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'tsPct',
     label: 'TS%',
-    description: 'True Shooting Percentage (efficienza tiro complessiva)',
+    description: 'True Shooting Percentage (overall scoring efficiency)',
     getValue: (p) => p.tsPct,
     format: (v) => `${v.toFixed(1)}%`,
     pctKey: 'tsPct',
@@ -72,7 +72,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'pts',
     label: 'PTS',
-    description: 'Punti segnati di media a partita',
+    description: 'Points scored per game',
     getValue: (p) => p.pts,
     format: (v) => v.toFixed(1),
     pctKey: 'pts',
@@ -80,7 +80,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'usgPct',
     label: 'USG%',
-    description: 'Percentuale di possessi finalizzati dal giocatore',
+    description: 'Percentage of team possessions used while on the floor',
     getValue: (p) => p.usgPct,
     format: (v) => `${v.toFixed(1)}%`,
     pctKey: 'usgPct',
@@ -88,7 +88,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'obpm',
     label: 'OBPM',
-    description: 'Impatto offensivo stimato su 100 possessi',
+    description: 'Estimated offensive impact per 100 possessions',
     getValue: (p) => p.obpm,
     format: (v) => formatSigned(v),
     pctKey: 'obpm',
@@ -96,7 +96,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'dbpm',
     label: 'DBPM',
-    description: 'Impatto difensivo stimato su 100 possessi',
+    description: 'Estimated defensive impact per 100 possessions',
     getValue: (p) => p.dbpm,
     format: (v) => formatSigned(v),
     pctKey: 'dbpm',
@@ -104,7 +104,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'ortg',
     label: 'ORtg',
-    description: 'Punti prodotti per 100 possessi individuali',
+    description: 'Points produced per 100 individual possessions',
     getValue: (p) => p.ortg,
     format: (v) => v.toFixed(1),
     pctKey: 'ortg',
@@ -112,7 +112,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'astPct',
     label: 'AST%',
-    description: 'Percentuale canestri di squadra assistiti',
+    description: 'Percentage of teammate field goals assisted',
     getValue: (p) => p.astPct,
     format: (v) => `${v.toFixed(1)}%`,
     pctKey: 'astPct',
@@ -120,7 +120,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'tovPct',
     label: 'TOV%',
-    description: 'Percentuale possessi persi (più basso è meglio)',
+    description: 'Turnover percentage per play used (lower is better)',
     getValue: (p) => p.tovPct,
     format: (v) => `${v.toFixed(1)}%`,
     pctKey: 'tovPct',
@@ -129,14 +129,14 @@ const METRICS: MetricDef[] = [
   {
     key: 'threePAr',
     label: '3PAr',
-    description: 'Frequenza tentativi da 3 punti sul totale dal campo',
+    description: 'Share of field goal attempts taken from three-point range',
     getValue: (p) => p.threePAr,
     format: (v) => `${v.toFixed(1)}%`,
   },
   {
     key: 'rimPct',
     label: 'Rim%',
-    description: 'Percentuale di realizzazione al ferro',
+    description: 'Field goal finishing percentage at the rim',
     getValue: (p) => p.rimPct,
     format: (v) => `${v.toFixed(1)}%`,
     pctKey: 'rimPct',
@@ -144,7 +144,7 @@ const METRICS: MetricDef[] = [
   {
     key: 'threePct',
     label: '3P%',
-    description: 'Percentuale di realizzazione da tre punti',
+    description: 'Three-point shooting percentage',
     getValue: (p) => p.threePct,
     format: (v) => `${v.toFixed(1)}%`,
     pctKey: 'threePct',
@@ -165,48 +165,48 @@ const SCATTER_PRESETS: Array<{
 }> = [
   {
     id: 'efficiency-volume',
-    label: 'Volume vs Efficienza',
+    label: 'Volume vs Efficiency',
     xKey: 'usgPct',
     yKey: 'tsPct',
-    quadTopRight: 'Alto Volume · Alta Efficienza',
-    quadTopLeft: 'Basso Volume · Alta Efficienza',
-    quadBottomRight: 'Alto Volume · Efficienza Bassa',
-    quadBottomLeft: 'Ruolo Complementare',
+    quadTopRight: 'High Volume · High Efficiency',
+    quadTopLeft: 'Low Volume · High Efficiency',
+    quadBottomRight: 'High Volume · Low Efficiency',
+    quadBottomLeft: 'Complementary Role',
   },
   {
     id: 'two-way',
-    label: 'Impatto 2-Way (OBPM / DBPM)',
+    label: 'Two-Way Impact (OBPM / DBPM)',
     xKey: 'obpm',
     yKey: 'dbpm',
-    quadTopRight: 'Two-Way Élite',
-    quadTopLeft: 'Specialista Difensivo',
-    quadBottomRight: 'Motore Offensivo',
-    quadBottomLeft: 'In Sviluppo',
+    quadTopRight: 'Two-Way Elite',
+    quadTopLeft: 'Defensive Specialist',
+    quadBottomRight: 'Offensive Engine',
+    quadBottomLeft: 'Developmental',
   },
   {
     id: 'shooting-profile',
-    label: 'Profilo Tiro da 3',
+    label: '3PT Shooting Profile',
     xKey: 'threePAr',
     yKey: 'threePct',
-    quadTopRight: 'Sniper Alto Volume',
-    quadTopLeft: 'Tiratore Selettivo',
-    quadBottomRight: 'Volume Alto · % da Stabilizzare',
-    quadBottomLeft: 'Gioco Interno / Slasher',
+    quadTopRight: 'High-Volume Sniper',
+    quadTopLeft: 'Selective Shooter',
+    quadBottomRight: 'High Volume · Streaky %',
+    quadBottomLeft: 'Interior / Slasher',
   },
   {
     id: 'playmaking',
-    label: 'Regia vs Palle Perse',
+    label: 'Playmaking vs Turnovers',
     xKey: 'astPct',
     yKey: 'tovPct',
-    quadTopRight: 'Alto AST% · Rischio Alto',
-    quadTopLeft: 'Basso AST% · TOV Elevati',
-    quadBottomRight: 'Regia Pulita (Alto AST · Basso TOV)',
-    quadBottomLeft: 'Basso Coinvolgimento Palla',
+    quadTopRight: 'High AST% · High Risk',
+    quadTopLeft: 'Low AST% · High TOV%',
+    quadBottomRight: 'Clean Playmaking (High AST · Low TOV)',
+    quadBottomLeft: 'Low On-Ball Creation',
   },
 ];
 
 const MIN_THRESHOLDS: Array<{ value: MinutesThreshold; label: string }> = [
-  { value: 0, label: 'Tutti' },
+  { value: 0, label: 'All' },
   { value: 10, label: '≥ 10 MIN' },
   { value: 18, label: '≥ 18 MIN' },
 ];
@@ -222,8 +222,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<'table' | 'scatter'>('table');
   const [selectedMetric, setSelectedMetric] = useState<LeaderboardMetricKey>('bpm');
-  const [groupFilter, setGroupFilter] = useState<'all' | 'italian' | 'draft2027' | 'shortlist'>('all');
+  const [groupFilter, setGroupFilter] = useState<'all' | 'international' | 'draft2027' | 'shortlist'>('all');
   const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
+  const [countryFilter, setCountryFilter] = useState<string>('ALL');
 
   // Scatter plot state
   const [xAxisKey, setXAxisKey] = useState<LeaderboardMetricKey>('usgPct');
@@ -235,6 +236,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   const xMetric = METRICS.find((m) => m.key === xAxisKey) || METRICS[4];
   const yMetric = METRICS.find((m) => m.key === yAxisKey) || METRICS[2];
 
+  const countries = useMemo(() => {
+    const countMap = new Map<string, number>();
+    for (const p of players) {
+      const c = p.country || 'USA';
+      countMap.set(c, (countMap.get(c) || 0) + 1);
+    }
+    return Array.from(countMap.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([country, count]) => ({ country, count }));
+  }, [players]);
+
   const activePreset = SCATTER_PRESETS.find(
     (pr) => pr.xKey === xAxisKey && pr.yKey === yAxisKey
   );
@@ -242,13 +254,14 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   const filteredPlayers = useMemo(() => {
     return players.filter((p) => {
       if (p.min < minMinutes) return false;
-      if (groupFilter === 'italian' && !p.isItalian) return false;
+      if (groupFilter === 'international' && !p.isInternational) return false;
       if (groupFilter === 'draft2027' && !p.draftRank) return false;
       if (groupFilter === 'shortlist' && !shortlistSet.has(p.id)) return false;
       if (posFilter !== 'ALL' && p.position !== posFilter) return false;
+      if (countryFilter !== 'ALL' && p.country !== countryFilter) return false;
       return true;
     });
-  }, [players, minMinutes, groupFilter, posFilter, shortlistSet]);
+  }, [players, minMinutes, groupFilter, posFilter, countryFilter, shortlistSet]);
 
   const rankedPlayers = useMemo(() => {
     return [...filteredPlayers].sort((a, b) => {
@@ -379,17 +392,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-wide text-white">
-              {viewMode === 'table' ? 'Leaderboard Percentili' : 'Scatter Plot 2D Scouting'}
+              {viewMode === 'table' ? 'Percentile Rankings' : '2D Scouting Scatter Plot'}
             </h1>
             <p className="text-xs text-slate-400 mt-0.5">
               {viewMode === 'table'
-                ? `${metricDef.description} · ${filteredPlayers.length} giocatori idonei`
-                : `Mappa a quadranti ${xMetric.label} vs ${yMetric.label} · clicca un punto per aprire il Dossier`}
+                ? `${metricDef.description} · ${filteredPlayers.length} qualifying players`
+                : `Quadrant map ${xMetric.label} vs ${yMetric.label} · click any point to open the Dossier`}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* View Mode Toggle: Classifica vs Scatter 2D */}
+            {/* View Mode Toggle: Rankings vs 2D Scatter */}
             <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8">
               <button
                 type="button"
@@ -399,7 +412,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
-                Classifica
+                Rankings
               </button>
               <button
                 type="button"
@@ -409,7 +422,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 }`}
               >
                 <Crosshair className="w-3.5 h-3.5" />
-                Scatter 2D
+                2D Scatter
               </button>
             </div>
 
@@ -433,16 +446,16 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           </div>
         </div>
 
-        {/* Group + Position Filter Strip */}
+        {/* Group + Position + Country Filter Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex bg-[#0A0E14] p-1 rounded-lg border border-white/8 overflow-x-auto max-w-full">
               {(
                 [
-                  { id: 'all', label: 'Tutti' },
-                  { id: 'italian', label: 'Italiani' },
+                  { id: 'all', label: 'All' },
+                  { id: 'international', label: 'Internationals' },
                   { id: 'draft2027', label: 'Draft 2027' },
-                  { id: 'shortlist', label: `★ Preferiti (${shortlist.length})` },
+                  { id: 'shortlist', label: `★ Shortlist (${shortlist.length})` },
                 ] as const
               ).map((g) => (
                 <button
@@ -468,15 +481,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                     posFilter === pos ? 'bg-[#192231] text-white' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  {pos === 'ALL' ? 'Ruoli' : pos}
+                  {pos === 'ALL' ? 'Pos' : pos}
                 </button>
               ))}
             </div>
+
+            <select
+              value={countryFilter}
+              onChange={(e) => setCountryFilter(e.target.value)}
+              aria-label="Filter by country"
+              className="bg-[#0A0E14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#F97316]"
+            >
+              <option value="ALL">All Countries ({players.length})</option>
+              {countries.map(({ country, count }) => (
+                <option key={country} value={country}>
+                  {country} ({count})
+                </option>
+              ))}
+            </select>
           </div>
 
           <span className="text-xs font-mono-tabular text-slate-400">
-            Coorte percentili: {minMinutes > 0 ? `≥ ${minMinutes} MIN` : 'tutti i minuti'} ·{' '}
-            <strong className="text-slate-200">{filteredPlayers.length}</strong> visualizzati
+            Percentile cohort: {minMinutes > 0 ? `≥ ${minMinutes} MIN` : 'all minutes'} ·{' '}
+            <strong className="text-slate-200">{filteredPlayers.length}</strong> shown
           </span>
         </div>
 
@@ -524,7 +551,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <label className="text-slate-400">Asse X</label>
+              <label className="text-slate-400">X-Axis</label>
               <select
                 value={xAxisKey}
                 onChange={(e) => setXAxisKey(e.target.value as LeaderboardMetricKey)}
@@ -536,7 +563,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   </option>
                 ))}
               </select>
-              <label className="text-slate-400 ml-1">Asse Y</label>
+              <label className="text-slate-400 ml-1">Y-Axis</label>
               <select
                 value={yAxisKey}
                 onChange={(e) => setYAxisKey(e.target.value as LeaderboardMetricKey)}
@@ -560,21 +587,21 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-white/10 bg-[#0E141E] text-slate-400">
-                  <th className="py-3 pl-3 pr-1 w-8 font-medium" aria-label="Preferiti" />
+                  <th className="py-3 pl-3 pr-1 w-8 font-medium" aria-label="Shortlist" />
                   <th className="text-right py-3 px-2 w-10 font-medium">#</th>
-                  <th className="text-left py-3 px-3 font-medium">Giocatore</th>
+                  <th className="text-left py-3 px-3 font-medium">Player</th>
                   <th className="text-left py-3 px-3 font-medium">College · Conf</th>
                   <th className="text-right py-3 px-3 font-medium">MIN</th>
                   <th className="text-right py-3 px-3 font-medium text-white">{metricDef.label}</th>
-                  <th className="text-left py-3 px-4 font-medium w-64">Percentile Coorte</th>
-                  <th className="text-right py-3 px-3 font-medium">Fascia</th>
+                  <th className="text-left py-3 px-4 font-medium w-64">Cohort Percentile</th>
+                  <th className="text-right py-3 px-3 font-medium">Tier</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/6">
                 {rankedPlayers.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-10 text-center text-slate-400">
-                      Nessun giocatore soddisfa la soglia minuti o i filtri selezionati.
+                      No players match the selected filters or minutes threshold.
                     </td>
                   </tr>
                 ) : (
@@ -600,7 +627,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         >
                           <button
                             type="button"
-                            aria-label={isStarred ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}
+                            aria-label={isStarred ? 'Remove from shortlist' : 'Add to shortlist'}
                             className="p-1 text-slate-500 hover:text-amber-400 transition-colors"
                           >
                             <Star
@@ -628,7 +655,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           </a>
                           <div className="text-[11px] text-slate-400">
                             {p.position} · {p.classYear}
-                            {p.isItalian ? ' · ITA' : ''}
+                            {p.isInternational ? ` · ${p.country}` : ''}
                             {p.draftRank ? ` · #${p.draftRank}` : ''}
                           </div>
                         </td>
@@ -649,8 +676,8 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                                 style={{ width: `${Math.max(4, pctVal)}%` }}
                               />
                             </div>
-                            <span className={`font-mono-tabular font-semibold w-8 text-right ${style.text}`}>
-                              {pctVal}°
+                            <span className={`font-mono-tabular font-semibold w-9 text-right ${style.text}`}>
+                              {pctVal}th
                             </span>
                           </div>
                         </td>
@@ -672,7 +699,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         <div className="bg-[#121822] border border-white/8 rounded-xl p-5 space-y-4">
           {filteredPlayers.length === 0 ? (
             <div className="py-12 text-center text-sm text-slate-400">
-              Nessun giocatore soddisfa la soglia minuti o i filtri selezionati.
+              No players match the selected filters or minutes threshold.
             </div>
           ) : (
             <>
@@ -797,7 +824,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                     fontSize="11.5"
                     fontWeight="600"
                   >
-                    {xMetric.label} (Media: {xMetric.format(scatterData.meanX)})
+                    {xMetric.label} (Avg: {xMetric.format(scatterData.meanX)})
                   </text>
                   <text
                     x={16}
@@ -808,13 +835,13 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                     fontWeight="600"
                     transform={`rotate(-90 16 ${scatterData.padT + scatterData.plotH / 2})`}
                   >
-                    {yMetric.label} (Media: {yMetric.format(scatterData.meanY)})
+                    {yMetric.label} (Avg: {yMetric.format(scatterData.meanY)})
                   </text>
 
                   {/* Player Points */}
                   {scatterData.points.map((pt) => {
                     const isHovered = hoveredPlayerId === pt.player.id;
-                    const fill = pt.player.isItalian
+                    const fill = pt.player.isInternational
                       ? '#38BDF8'
                       : pt.player.draftRank
                         ? '#F97316'
@@ -883,17 +910,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                     <span className="font-mono-tabular text-emerald-300">
                       {yMetric.label}: {yMetric.format(hoveredPoint.yVal)}
                     </span>
-                    <span className="text-slate-500">· Clicca per aprire il Dossier</span>
+                    <span className="text-slate-500">· Click to open Dossier</span>
                   </div>
                 ) : (
                   <div className="text-slate-400">
-                    Passa su un punto per ispezionare il giocatore · linee tratteggiate = media della coorte attiva
+                    Hover a dot to inspect player · dashed lines = active cohort averages
                   </div>
                 )}
 
                 <div className="flex flex-wrap items-center gap-4 text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" /> Italiani
+                    <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" /> Internationals
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#F97316] inline-block" /> Draft 2027

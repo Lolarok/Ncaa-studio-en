@@ -40,11 +40,11 @@ function createRng(seed: number): () => number {
 export const ZONE_METADATA: Record<ShotZoneKey, { label: string; d1AvgPct: number }> = {
   restricted: { label: 'Restricted Area', d1AvgPct: 61.5 },
   paint: { label: 'Paint (Non-RA)', d1AvgPct: 41.2 },
-  midLeft: { label: 'Mid-Range Sinistra', d1AvgPct: 37.8 },
-  midCenter: { label: 'Mid-Range Centro', d1AvgPct: 39.0 },
-  midRight: { label: 'Mid-Range Destra', d1AvgPct: 37.8 },
-  corner3Left: { label: 'Corner 3 Sinistra', d1AvgPct: 37.2 },
-  corner3Right: { label: 'Corner 3 Destra', d1AvgPct: 37.2 },
+  midLeft: { label: 'Mid-Range Left', d1AvgPct: 37.8 },
+  midCenter: { label: 'Mid-Range Center', d1AvgPct: 39.0 },
+  midRight: { label: 'Mid-Range Right', d1AvgPct: 37.8 },
+  corner3Left: { label: 'Left Corner 3', d1AvgPct: 37.2 },
+  corner3Right: { label: 'Right Corner 3', d1AvgPct: 37.2 },
   aboveBreak3: { label: 'Above the Break 3', d1AvgPct: 33.8 },
 };
 
@@ -107,16 +107,16 @@ export function evaluateShotQuality(shot: ShotEvent): ShotQualityEvaluation {
   if (hasPlayContext) {
     if (desc.includes('dunk') || desc.includes('alley oop')) {
       xFg = 88.5;
-      contextParts.push('Schiacciata');
+      contextParts.push('Dunk');
     } else if (desc.includes('tip') || desc.includes('putback')) {
       xFg = Math.max(xFg + 3.5, 62.0);
-      contextParts.push('Tap-in');
+      contextParts.push('Tip-in');
     } else if (desc.includes('driving layup') || desc.includes('finger roll') || desc.includes('layup')) {
       xFg += 1.4;
       contextParts.push('Layup');
     } else if (desc.includes('hook') || desc.includes('floater') || desc.includes('runner')) {
       xFg += 2.2;
-      contextParts.push(desc.includes('hook') ? 'Gancio' : 'Floater');
+      contextParts.push(desc.includes('hook') ? 'Hook' : 'Floater');
     } else if (
       desc.includes('step back') ||
       desc.includes('stepback') ||
@@ -129,19 +129,19 @@ export function evaluateShotQuality(shot: ShotEvent): ShotQualityEvaluation {
       xFg -= 2.5;
       contextParts.push('Pull-up');
     } else if (desc.includes('three point') || desc.includes('3-pt')) {
-      contextParts.push(shot.zone === 'aboveBreak3' ? 'Tripla perimetrale' : 'Tripla dall\'angolo');
+      contextParts.push(shot.zone === 'aboveBreak3' ? 'Perimeter 3PT' : 'Corner 3PT');
     } else if (desc.includes('jumper')) {
       contextParts.push('Jumper');
     }
 
     if (desc.includes('assisted by')) {
       xFg += shot.isThree ? 4.6 : shot.zone === 'restricted' ? 4.2 : 3.8;
-      contextParts.push('Assistito');
+      contextParts.push('Assisted');
     }
 
     if (desc.includes('fastbreak') || desc.includes('fast break')) {
       xFg += shot.zone === 'restricted' ? 4.5 : 1.8;
-      contextParts.push('Transizione');
+      contextParts.push('Transition');
     }
   }
 
@@ -160,15 +160,15 @@ export function evaluateShotQuality(shot: ShotEvent): ShotQualityEvaluation {
 
   const fallbackLabel =
     shot.zone === 'restricted'
-      ? 'Al ferro'
+      ? 'At Rim'
       : shot.zone === 'paint'
-        ? 'Pitturato'
+        ? 'Paint'
         : shot.zone === 'corner3Left' || shot.zone === 'corner3Right'
           ? 'Corner 3'
           : shot.zone === 'aboveBreak3'
             ? distanceFt >= 26
-              ? '3PT Profondo'
-              : '3PT Perimetro'
+              ? 'Deep 3PT'
+              : 'Perimeter 3PT'
             : 'Mid-Range';
 
   return {
@@ -466,15 +466,15 @@ export function getPercentileColorClass(percentile: number): {
   tierLabel: string;
 } {
   if (percentile >= 85) {
-    return { bar: 'bg-emerald-500', text: 'text-emerald-400', tierLabel: 'Élite' };
+    return { bar: 'bg-emerald-500', text: 'text-emerald-400', tierLabel: 'Elite' };
   }
   if (percentile >= 65) {
-    return { bar: 'bg-teal-400', text: 'text-teal-300', tierLabel: 'Sopra media' };
+    return { bar: 'bg-teal-400', text: 'text-teal-300', tierLabel: 'Above Avg' };
   }
   if (percentile >= 40) {
-    return { bar: 'bg-amber-400', text: 'text-amber-300', tierLabel: 'Nella media' };
+    return { bar: 'bg-amber-400', text: 'text-amber-300', tierLabel: 'Average' };
   }
-  return { bar: 'bg-rose-500', text: 'text-rose-400', tierLabel: 'Sotto media' };
+  return { bar: 'bg-rose-500', text: 'text-rose-400', tierLabel: 'Below Avg' };
 }
 
 export function parseTimestampToSeconds(label: string): number {
@@ -630,7 +630,7 @@ export function computeProbabilisticArchetypes(player: PlayerProfile): Archetype
       id: 'primary-creator',
       label: 'Primary Creator',
       shortLabel: 'Creator',
-      description: 'Gestione P&R, alto volume di possessi e creazione per sé e per i compagni.',
+      description: 'Pick-and-roll orchestration, high possession load, and self- or teammate-creation.',
       logit:
         (isGuard ? 1.1 : isWing ? 0.35 : -1.2) +
         (player.usgPct - 20) * 0.14 +
@@ -641,7 +641,7 @@ export function computeProbabilisticArchetypes(player: PlayerProfile): Archetype
       id: 'rim-slasher',
       label: 'Rim-Pressuring Slasher',
       shortLabel: 'Slasher',
-      description: 'Attacco verticale del ferro, falli subiti (FTr) e finalizzazione nel pitturato.',
+      description: 'Downhill rim pressure, high free-throw rate (FTr), and paint finishing.',
       logit:
         (isBig ? -0.4 : 0.7) +
         (player.ftr - 30) * 0.06 +
@@ -653,7 +653,7 @@ export function computeProbabilisticArchetypes(player: PlayerProfile): Archetype
       id: 'perimeter-sniper',
       label: 'Perimeter Sniper / 3&D',
       shortLabel: 'Sniper / 3&D',
-      description: 'Spaziatura perimetrale ad alta frequenza da 3 punti e difesa sugli esterni.',
+      description: 'High-volume three-point floor spacing paired with perimeter wing defense.',
       logit:
         (isBig ? -1.0 : 0.7) +
         (player.threePAr - 34) * 0.085 +
@@ -665,7 +665,7 @@ export function computeProbabilisticArchetypes(player: PlayerProfile): Archetype
       id: 'two-way-wing',
       label: 'Versatile Two-Way Wing',
       shortLabel: 'Two-Way Wing',
-      description: 'Ala duttile su più ruoli con equilibrio tra difesa, rimbalzo e tiro piazzato.',
+      description: 'Multi-positional wing balancing switchable defense, rebounding, and spot-up shooting.',
       logit:
         (isWing ? 1.25 : 0.15) +
         (player.dbpm - 0.5) * 0.45 +
@@ -677,7 +677,7 @@ export function computeProbabilisticArchetypes(player: PlayerProfile): Archetype
       id: 'stretch-playmaking-big',
       label: 'Stretch / Playmaking Big',
       shortLabel: 'Stretch Big',
-      description: 'Lungo moderno capace di aprire il campo da 3 punti o rifinire dal gomito.',
+      description: 'Modern frontcourt scorer able to space out to the arc or facilitate from the elbow.',
       logit:
         (h >= 80 ? 1.1 : -1.5) +
         (player.threePAr - 20) * 0.075 +
@@ -689,7 +689,7 @@ export function computeProbabilisticArchetypes(player: PlayerProfile): Archetype
       id: 'rim-anchor',
       label: 'Rim-Protecting Anchor',
       shortLabel: 'Rim Anchor',
-      description: 'Protezione del ferro, controllo dei tabelloni e finalizzazione ad alta efficienza.',
+      description: 'Paint deterrence, glass control, and high-efficiency interior finishing.',
       logit:
         (h >= 81 ? 1.4 : h >= 79 ? 0.2 : -2.2) +
         (player.blk - 0.9) * 1.05 +
@@ -745,19 +745,19 @@ export function computeSimilarPlayers(
     weight: number;
     get: (p: PlayerProfile) => number;
   }> = [
-    { key: 'height', label: 'Taglia fisica', weight: 1.55, get: (p) => parseHeightToInches(p.height) },
-    { key: 'usg', label: 'Volume offensivo (USG%)', weight: 1.15, get: (p) => p.usgPct },
-    { key: 'ast', label: 'Creazione e regia (AST%)', weight: 1.25, get: (p) => p.astPct },
-    { key: 'tov', label: 'Gestione possesso', weight: 0.65, get: (p) => p.tovPct },
-    { key: 'threePAr', label: 'Frequenza tiro da 3', weight: 1.3, get: (p) => p.threePAr },
-    { key: 'threePct', label: 'Efficienza perimetrale (3P%)', weight: 1.0, get: (p) => p.threePct },
-    { key: 'ftr', label: 'Pressione al ferro (FTr)', weight: 0.9, get: (p) => p.ftr },
-    { key: 'rimPct', label: 'Finalizzazione al ferro', weight: 0.85, get: (p) => p.rimPct },
-    { key: 'oreb', label: 'Presenza a rimbalzo offensivo', weight: 1.0, get: (p) => p.orebPct },
-    { key: 'dreb', label: 'Controllo rimbalzi difensivi', weight: 1.0, get: (p) => p.drebPct },
-    { key: 'stl', label: 'Attività sulle linee di passaggio', weight: 0.8, get: (p) => p.stl },
-    { key: 'blk', label: 'Protezione del ferro (BLK)', weight: 1.15, get: (p) => p.blk },
-    { key: 'ts', label: 'Efficienza di tiro (TS%)', weight: 0.85, get: (p) => p.tsPct },
+    { key: 'height', label: 'Physical frame', weight: 1.55, get: (p) => parseHeightToInches(p.height) },
+    { key: 'usg', label: 'Offensive volume (USG%)', weight: 1.15, get: (p) => p.usgPct },
+    { key: 'ast', label: 'Playmaking & creation (AST%)', weight: 1.25, get: (p) => p.astPct },
+    { key: 'tov', label: 'Possession security', weight: 0.65, get: (p) => p.tovPct },
+    { key: 'threePAr', label: '3PT attempt volume', weight: 1.3, get: (p) => p.threePAr },
+    { key: 'threePct', label: 'Perimeter shooting (3P%)', weight: 1.0, get: (p) => p.threePct },
+    { key: 'ftr', label: 'Rim pressure (FTr)', weight: 0.9, get: (p) => p.ftr },
+    { key: 'rimPct', label: 'Rim finishing', weight: 0.85, get: (p) => p.rimPct },
+    { key: 'oreb', label: 'Offensive glass presence', weight: 1.0, get: (p) => p.orebPct },
+    { key: 'dreb', label: 'Defensive rebounding', weight: 1.0, get: (p) => p.drebPct },
+    { key: 'stl', label: 'Passing-lane disruption', weight: 0.8, get: (p) => p.stl },
+    { key: 'blk', label: 'Rim protection (BLK)', weight: 1.15, get: (p) => p.blk },
+    { key: 'ts', label: 'Scoring efficiency (TS%)', weight: 0.85, get: (p) => p.tsPct },
   ];
 
   // Mean & std across full pool for z-score standardization
@@ -775,7 +775,7 @@ export function computeSimilarPlayers(
   const scored = candidates.map((cand) => {
     let weightedSqDist = 0;
     let totalWeight = 0;
-    let bestSharedLabel = 'Profilo statistico affine';
+    let bestSharedLabel = 'Aligned statistical profile';
     let bestSharedScore = -Infinity;
 
     stats.forEach((s, idx) => {

@@ -44,6 +44,22 @@ interface PlayerDossierProps {
 
 type DossierSection = 'all' | 'dna' | 'percentiles' | 'onoff' | 'shotchart' | 'scouting';
 
+function formatOrdinal(n: number): string {
+  const v = Math.round(n);
+  const mod100 = v % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${v}th`;
+  switch (v % 10) {
+    case 1:
+      return `${v}st`;
+    case 2:
+      return `${v}nd`;
+    case 3:
+      return `${v}rd`;
+    default:
+      return `${v}th`;
+  }
+}
+
 export const PlayerDossier: React.FC<PlayerDossierProps> = ({
   player,
   allPlayers,
@@ -69,19 +85,19 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
 
   const kpis = [
     {
-      label: 'Media Gara',
+      label: 'Per-Game Line',
       primary: `${player.pts.toFixed(1)} PTS`,
       sub: `${player.reb.toFixed(1)} REB · ${player.ast.toFixed(1)} AST · ${player.min.toFixed(1)} MIN`,
       accent: 'text-white',
     },
     {
-      label: 'Efficienza Tiro',
+      label: 'Shot Efficiency',
       primary: `${player.tsPct.toFixed(1)}% TS`,
       sub: `eFG% ${player.efgPct.toFixed(1)}% · 3PAr ${player.threePAr.toFixed(0)}%`,
       accent: getPercentileColorClass(activePct.tsPct).text,
     },
     {
-      label: 'Volume & Regia',
+      label: 'Usage & Playmaking',
       primary: `${player.usgPct.toFixed(1)}% USG`,
       sub: `AST% ${player.astPct.toFixed(1)}% · TOV% ${player.tovPct.toFixed(1)}%`,
       accent: 'text-slate-100',
@@ -93,13 +109,13 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
       accent: bpmStyle.text,
     },
     {
-      label: 'Rating Individuali',
+      label: 'Individual Ratings',
       primary: `${player.ortg.toFixed(1)} ORtg`,
       sub: `DRtg ${player.drtg.toFixed(1)} · FTr ${player.ftr.toFixed(0)}%`,
       accent: 'text-slate-100',
     },
     {
-      label: 'Impatto On / Off',
+      label: 'On / Off Impact',
       primary: `${formatSigned(player.onOff.netDiff)} Net`,
       sub: `On ${formatSigned(player.onOff.onNet)} · Off ${formatSigned(player.onOff.offNet)}`,
       accent: player.onOff.netDiff >= 0 ? 'text-emerald-400' : 'text-rose-400',
@@ -121,7 +137,7 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4" />
-            Torna alla Watchlist
+            Back to Watchlist
           </a>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -135,7 +151,7 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
               }`}
             >
               <Star className={`w-3.5 h-3.5 ${isShortlisted ? 'fill-amber-400 text-amber-400' : ''}`} />
-              {isShortlisted ? 'In Shortlist' : 'Shortlist'}
+              {isShortlisted ? 'Shortlisted' : 'Shortlist'}
             </button>
             <button
               type="button"
@@ -151,7 +167,7 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#0A0E14] hover:bg-[#192231] text-slate-200 border border-white/10 rounded-lg transition-colors whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" />
-              Stampa / PDF
+              Print / PDF
             </button>
             <a
               href={buildComparePath(
@@ -166,7 +182,7 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-[#192231] hover:bg-[#233146] text-slate-100 border border-white/10 rounded-lg transition-colors whitespace-nowrap"
             >
               <GitCompare className="w-3.5 h-3.5" />
-              Confronta 1v1
+              Compare 1v1
             </a>
           </div>
         </div>
@@ -174,19 +190,25 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              {player.isItalian && <span className="text-sky-400 font-semibold">Colonia Italiana NCAA</span>}
-              {player.isItalian && player.draftRank && <span aria-hidden="true">·</span>}
-              {player.draftRank && (
-                <span className="text-orange-400 font-semibold font-mono-tabular">
-                  Big Board Draft 2027 #{player.draftRank}
+              {player.isInternational && (
+                <span className="text-sky-400 font-semibold">
+                  {player.country} · NCAA D1 International
                 </span>
               )}
-              {!player.isItalian && !player.draftRank && <span>Giocatore Aggiunto da API</span>}
+              {player.isInternational && player.draftRank && <span aria-hidden="true">·</span>}
+              {player.draftRank && (
+                <span className="text-orange-400 font-semibold font-mono-tabular">
+                  2027 Draft Big Board #{player.draftRank}
+                </span>
+              )}
+              {!player.isInternational && !player.draftRank && (
+                <span>API Imported Player ({player.country})</span>
+              )}
               <span aria-hidden="true">·</span>
               <span>
                 {player.dataSource === 'live'
-                  ? `Dati Live ESPN NCAA ${player.liveSeasonYear || 2027}`
-                  : 'Profilo Stagione 2026–27'}
+                  ? `Live ESPN NCAA Data ${player.liveSeasonYear || 2027}`
+                  : '2026–27 Season Profile'}
               </span>
             </div>
 
@@ -223,17 +245,17 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
 
           <div className="flex items-center gap-6 font-mono-tabular border-t sm:border-t-0 border-white/8 pt-4 sm:pt-0">
             <div>
-              <div className="text-[11px] font-sans text-slate-400">Gare (GP)</div>
+              <div className="text-[11px] font-sans text-slate-400">Games (GP)</div>
               <div className="text-2xl font-semibold text-white">{player.gp}</div>
             </div>
             <div className="h-9 w-px bg-white/10" />
             <div>
               <div className="text-[11px] font-sans text-slate-400">BPM Percentile</div>
-              <div className={`text-2xl font-semibold ${bpmStyle.text}`}>{activePct.bpm}°</div>
+              <div className={`text-2xl font-semibold ${bpmStyle.text}`}>{formatOrdinal(activePct.bpm)}</div>
             </div>
             <div className="h-9 w-px bg-white/10" />
             <div>
-              <div className="text-[11px] font-sans text-slate-400">Difesa (STL / BLK)</div>
+              <div className="text-[11px] font-sans text-slate-400">Stocks (STL / BLK)</div>
               <div className="text-lg font-semibold text-slate-200">
                 {player.stl.toFixed(1)} / {player.blk.toFixed(1)}
               </div>
@@ -257,12 +279,12 @@ export const PlayerDossier: React.FC<PlayerDossierProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {(
           [
-            { id: 'all', label: 'Dossier Completo' },
+            { id: 'all', label: 'Full Dossier' },
             { id: 'dna', label: 'DNA & Comps' },
-            { id: 'percentiles', label: 'Percentili' },
+            { id: 'percentiles', label: 'Percentiles' },
             { id: 'onoff', label: 'On / Off Court' },
-            { id: 'shotchart', label: 'Mappa di Tiro & xFG%' },
-            { id: 'scouting', label: 'Note & Video' },
+            { id: 'shotchart', label: 'Shot Chart & xFG%' },
+            { id: 'scouting', label: 'Notes & Film' },
           ] as Array<{ id: DossierSection; label: string }>
         ).map((tab) => (
           <button
